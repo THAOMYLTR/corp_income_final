@@ -223,6 +223,9 @@ sets their own LLM. An unset model or key raises at start-up, naming the variabl
 
 ## Running it
 
+0. [30/11] Dossier not sorted into the section folders yet → run **`sort_documents.ipynb`** first: it reads and
+   classifies every file of `RAW_DIR/<case_id>/` with the same classifier (document matrix) and copies it into
+   `CASES_DIR/<case_id>/<section>/`, with a review table per case (`logs/phan_loai/<case_id>.csv`).
 1. Put each dossier in `samples/<case_id>/` with one sub-folder per matrix section (table above).
 2. Open the notebook. **Cell 3** — inputs ([12/11] many cases in one run):
    ```python
