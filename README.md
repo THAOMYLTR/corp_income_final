@@ -242,6 +242,8 @@ sets their own LLM. An unset model or key raises at start-up, naming the variabl
    another, one summary row each). The last cell shows one case's report.
 4. [01/12] Check the reports: **`eval_post_run.ipynb`** (no LLM) — every name / number of the report against the
    OCR text, the tables against `corp_income.json`, and the Instruction formulas recomputed (`src/eval/post_run.py`).
+   It also scores **coverage** = template items shown and correct / template items present in the dossier (target 95%,
+   `src/eval/coverage.py`).
 
 ---
 

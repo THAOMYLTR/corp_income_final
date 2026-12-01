@@ -96,10 +96,51 @@ class EvalPostRunTest(unittest.TestCase):
         self.assertEqual(rows["3b Tăng/giảm Doanh thu thuần = 2025 / 2024 − 1"], FAIL)
 
     def test_evaluate_cases_takes_the_latest_run(self):
-        summary, details = evaluate_cases(["case_x", "case_khong_co"], self.root / "logs")
+        summary, details, covered = evaluate_cases(["case_x", "case_khong_co"], self.root / "logs")
+        self.assertIn("do_phu", summary[0])
+        self.assertTrue(covered and all(c["case"] == "case_x" for c in covered))
         self.assertTrue(summary[0]["thu_muc"].endswith(("case_x_20261201_090000", "case_x_20261201_100000")))
         self.assertIn("loi", summary[1])
         self.assertTrue(details and all(d["case"] == "case_x" for d in details))
+
+
+class Coverage0112Test(unittest.TestCase):
+    """[01/12] Độ phủ = thông tin ĐẠT / thông tin template cần và có trong hồ sơ."""
+
+    @classmethod
+    def setUpClass(cls):
+        from src.eval.post_run import coverage_run
+
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.run_dir = make_run(Path(cls.tmp.name))
+        cls.rows, cls.summary = coverage_run(cls.run_dir)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_score_is_reproducible_from_the_rows(self):
+        counted = [r for r in self.rows if r["co_trong_ho_so"] == "Có"]
+        self.assertEqual(self.summary["so_thong_tin"], len(counted))
+        self.assertAlmostEqual(self.summary["do_phu"], sum(r["diem"] for r in counted) / len(counted), places=4)
+        self.assertEqual(self.summary["dat_nguong_95"], "Có" if self.summary["do_phu"] >= 0.95 else "Không")
+        self.assertTrue((self.run_dir / "coverage_final_response_case_x.csv").is_file())
+
+    def test_missing_in_dossier_is_not_counted(self):
+        status = next(r for r in self.rows if r["thong_tin"].startswith("Tình trạng hoạt động"))
+        self.assertEqual((status["co_trong_ho_so"], status["diem"]), ("Không", ""))      # no tra cứu in the dossier
+        self.assertEqual(self.summary["4. Dư nợ TCTD"], "—")                               # no CIC
+
+    def test_a_dropped_member_lowers_the_score(self):
+        from src.eval.coverage import coverage
+        from src.eval.post_run import load_run
+
+        run = load_run(self.run_dir)
+        run["md"] = "\n".join(l for l in run["md"].splitlines() if not l.startswith("| Công ty CP Đầu tư XYZ"))
+        rows, summary = coverage(run, run["extractions"])
+        row = next(r for r in rows if r["thong_tin"] == "1b Thành viên / ban lãnh đạo: Công ty CP Đầu tư XYZ")
+        self.assertEqual((row["co_tren_bao_cao"], row["diem"]), ("Không", 0))
+        self.assertLess(summary["do_phu"], self.summary["do_phu"])
 
 
 if __name__ == "__main__":

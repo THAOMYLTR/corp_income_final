@@ -65,7 +65,10 @@ def load_run(run_dir: Path) -> dict[str, Any]:
     if not reports:
         raise FileNotFoundError(f"Không có final_response*.md trong {run_dir}")
     ocr_dir = run_dir / "ocr"
+    passes = ("legal_basic", "shareholders", "legal_rep", "liabilities", "financial", "vat", "cic", "plan",
+              "business_model")
     return {
+        "extractions": {p: _json(run_dir / f"{p}_extraction.json") or {} for p in passes},
         "dir": run_dir, "md": reports[0].read_text(encoding="utf-8"), "report": reports[0].name,
         "corp": _json(run_dir / "corp_income.json") or {},
         "fin_ext": _json(run_dir / "financial_extraction.json") or {},
@@ -514,6 +517,23 @@ def evaluate_run(run_dir: Path) -> list[dict]:
     return rows
 
 
+def coverage_run(run_dir: Path) -> tuple[list[dict], dict[str, Any]]:
+    """[01/12] Độ phủ thông tin (src/eval/coverage.py); ghi ``coverage_<báo cáo>.csv`` vào thư mục kết quả."""
+
+    import csv
+
+    from src.eval.coverage import coverage
+
+    run = load_run(run_dir)
+    rows, summary = coverage(run, run["extractions"])
+    path = run["dir"] / f"coverage_{run['report'].removesuffix('.md')}.csv"
+    with path.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()) if rows else ["muc"])
+        writer.writeheader()
+        writer.writerows(rows)
+    return rows, summary
+
+
 def latest_run_dir(output_dir: Path, case_id: str) -> Path | None:
     """Thư mục kết quả MỚI NHẤT của case (OUTPUT_DIR/<case>_<yyyymmdd_hhmmss>/)."""
 
@@ -522,10 +542,10 @@ def latest_run_dir(output_dir: Path, case_id: str) -> Path | None:
     return max(dirs, key=lambda p: p.name) if dirs else None
 
 
-def evaluate_cases(case_ids: list[str], output_dir: Path) -> tuple[list[dict], list[dict]]:
-    """(bảng tổng hợp mỗi case một dòng, mọi dòng kiểm tra của mọi case)."""
+def evaluate_cases(case_ids: list[str], output_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
+    """(bảng tổng hợp mỗi case một dòng, mọi dòng kiểm tra, mọi dòng chấm độ phủ) của mọi case."""
 
-    summary, details = [], []
+    summary, details, covered = [], [], []
     for case_id in case_ids:
         run_dir = latest_run_dir(output_dir, case_id)
         if run_dir is None:
@@ -533,11 +553,13 @@ def evaluate_cases(case_ids: list[str], output_dir: Path) -> tuple[list[dict], l
             continue
         try:
             rows = evaluate_run(run_dir)
+            cov_rows, cov = coverage_run(run_dir)
         except Exception as exc:  # noqa: BLE001
             summary.append({"case": case_id, "thu_muc": str(run_dir), "loi": f"{type(exc).__name__}: {exc}"})
             continue
         details += [{"case": case_id, **r} for r in rows]
-        summary.append({"case": case_id, "thu_muc": str(run_dir), "so_kiem_tra": len(rows),
+        covered += [{"case": case_id, **r} for r in cov_rows]
+        summary.append({"case": case_id, **cov, "so_kiem_tra": len(rows),
                         PASS: sum(r["ket_qua"] == PASS for r in rows), FAIL: sum(r["ket_qua"] == FAIL for r in rows),
-                        WARN: sum(r["ket_qua"] == WARN for r in rows)})
-    return summary, details
+                        WARN: sum(r["ket_qua"] == WARN for r in rows), "thu_muc": str(run_dir)})
+    return summary, details, covered
