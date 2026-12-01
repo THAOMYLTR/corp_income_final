@@ -128,6 +128,8 @@ NGOÀI = tra cứu bên ngoài · NB = nội bộ.
 | `corp_income.xlsx` | Như trên dạng bảng, **có cột "Nguồn" (file) cho từng giá trị**: Tóm tắt, 1. Pháp lý cơ bản, 2. Cổ đông, 3. Người đại diện, 4. Nợ thuế - tranh chấp, 5. Tài chính, Mô hình HĐKD, Kiểm tra (mọi cảnh báo + căn cứ), Hồ sơ (mỗi file: loại, thư mục, đọc bằng gì) |
 | `result.json` | Phân loại hồ sơ, lỗi đọc file / lỗi trích xuất từng lượt |
 
+[01/12] Kiểm tra tự động cả báo cáo: `eval_post_run.ipynb` (xem `docs/CHANGES-0112.md`).
+
 **Cách kiểm định nhanh một số trên báo cáo:** số trong báo cáo → `corp_income.json` (`financials.years.<năm>._source`
 cho biết file) → `financial_extraction.json` của file đó (số LLM chép) → `ocr/<file>.txt` (số in trên hồ sơ).
 Sai ở bước OCR → chất lượng scan; sai ở bước chép → prompt trích xuất; sai ở bước tính → code (`calculator/`).

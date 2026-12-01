@@ -38,6 +38,8 @@ def normalize_amounts(result: dict[str, Any]) -> dict[str, Any]:
         for field in AMOUNT_FIELDS:
             period[field] = scale_amount(period.get(field), multiplier)
     result["periods"] = periods
+    # [01/12] keep the unit printed on the statement — eval_post_run looks for the printed number in the OCR text
+    result.setdefault("printed_unit", result.get("source_unit") or "dong")
     result["source_unit"] = "dong"
     return result
 

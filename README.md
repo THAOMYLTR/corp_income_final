@@ -240,6 +240,8 @@ sets their own LLM. An unset model or key raises at start-up, naming the variabl
    ```
 3. Run the cells in order: parameters → config → model check → imports → **Run** (`run_cases`: cases one after
    another, one summary row each). The last cell shows one case's report.
+4. [01/12] Check the reports: **`eval_post_run.ipynb`** (no LLM) — every name / number of the report against the
+   OCR text, the tables against `corp_income.json`, and the Instruction formulas recomputed (`src/eval/post_run.py`).
 
 ---
 
