@@ -261,20 +261,43 @@ def business_type(records: list[dict]) -> tuple[str, str]:
 # --------------------------------------------------------------------------- #
 # corp group — mục 5 "Phân nhóm doanh nghiệp"
 # --------------------------------------------------------------------------- #
-def first_registration(records: list[dict], items: dict | None = None) -> date | None:
-    """[05/11] Ngày đăng ký lần đầu = ngày thành lập SỚM NHẤT mà các hồ sơ ghi.
+def first_registration_text(records: list[dict], items: dict | None = None) -> tuple[date | None, str]:
+    """[05/11, sửa 02/12] (ngày, chữ hiển thị dd/mm/yyyy) của lần đăng ký ĐẦU TIÊN = ngày thành lập SỚM NHẤT các hồ sơ ghi.
 
     Điều lệ / hồ sơ thay đổi có thể ghi ngày của lần sửa đổi (vd 26/12/2025) trong khi ĐKKD ghi
     "đăng ký lần đầu 26/12/2022" — thời gian thành lập tính từ ngày đầu tiên.
+
+    [Sửa 02/12] Hồ sơ chỉ ghi năm ("2015") hoặc tháng/năm ("03/2015"): trước đây đọc thành 01/01/2015 /
+    01/03/2015, luôn là ngày sớm nhất nên thắng ngày đầy đủ của ĐKKD (vd ĐKKD 26/12/2015 + báo cáo thực
+    địa "2015" → in "01/01/2015"). Nay:
+    - ngày đầy đủ (dd/mm/yyyy) được ưu tiên; ngày ghi thiếu chỉ thắng khi CẢ giai đoạn đó nằm trước
+      ngày đầy đủ sớm nhất (vd "2014" trước "26/12/2015");
+    - hiển thị dd/mm/yyyy: có đủ ngày tháng năm thì hiện đủ; chỉ có năm thì hiện 01/01/<năm>
+      (yêu cầu 02/12); chỉ có tháng/năm thì 01/<tháng>/<năm>. Ngày dùng để tính = đầu giai đoạn.
     """
 
-    dates = [parse_date(r["data"].get("establishment_date")) for r in records
+    texts = [str(r["data"].get("establishment_date") or "").strip() for r in records
              if r.get("pass") == "legal_basic" and isinstance(r.get("data"), dict)]
-    dates = [d for d in dates if d]
-    if not dates and items is not None:
-        found = parse_date(_summary_value(items, "establishment_date"))
-        dates = [found] if found else []
-    return min(dates) if dates else None
+    if not any(texts) and items is not None:
+        texts = [str(_summary_value(items, "establishment_date") or "").strip()]
+    candidates = []                                    # (đầu giai đoạn, cuối giai đoạn, chữ)
+    for text in filter(None, texts):
+        start, end = parse_date(text), parse_date(text, end_of_period=True)
+        if start:
+            candidates.append((start, end, f"{start:%d/%m/%Y}"))
+    full = [c for c in candidates if c[0] == c[1]]
+    best = min(full) if full else None
+    for start, end, text in sorted(c for c in candidates if c[0] != c[1]):
+        if best is None or end < best[0]:              # ghi thiếu: chỉ thắng khi cả giai đoạn sớm hơn
+            best = (start, end, text)
+            break
+    return (best[0], best[2]) if best else (None, "")
+
+
+def first_registration(records: list[dict], items: dict | None = None) -> date | None:
+    """Ngày đăng ký lần đầu (dùng cho luật thành lập < 12 tháng). Xem ``first_registration_text``."""
+
+    return first_registration_text(records, items)[0]
 
 
 def corp_group(items: dict, financials: dict, cic: dict, as_of: date,
@@ -366,12 +389,13 @@ def build_appendix_context(result: dict[str, Any], records: list[dict[str, Any]]
     ctx["NguoiDaiDien"] = legal_cell("legal_representatives")
     t24, _ = _pick_by_document(records, "t24_id")
     ctx["T24ID"] = str(t24) if t24 else "Chưa có thông tin (tra cứu MST trên T24)"
-    founded_text, _ = _pick_by_document(records, "establishment_date")
-    founded_text = founded_text or _summary_value(items, "establishment_date")
-    founded = parse_date(founded_text)
-    first = first_registration(records, items)                  # [05/11] năm thành lập đầu tiên
-    if first and (not founded or first < founded):
-        founded, founded_text = first, f"{first:%d/%m/%Y}"
+    # [05/11, sửa 02/12] ngày đăng ký lần đầu = ngày sớm nhất các hồ sơ ghi; hồ sơ chỉ ghi năm không còn
+    # thắng ngày đầy đủ của ĐKKD; chỉ có năm → 01/01/<năm> (first_registration_text)
+    founded, founded_text = first_registration_text(records, items)
+    if not founded:
+        founded_text, _ = _pick_by_document(records, "establishment_date")
+        founded_text = str(founded_text or _summary_value(items, "establishment_date") or "")
+        founded = parse_date(founded_text)
     number, _ = _pick_by_document(records, "registration_change_number")
     latest, _ = _pick_by_document(records, "latest_change_date")
     note = "; ".join(x for x in (

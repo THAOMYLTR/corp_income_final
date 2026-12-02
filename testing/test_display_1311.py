@@ -231,3 +231,32 @@ class CorpGroup1711Test(unittest.TestCase):
         self.assertEqual(self.group(finance="Bad finance")["group"], "Bad corp")
         self.assertEqual(self.group("site_not_operating")["group"], "Bad corp")
         self.assertEqual(self.group("status_not_active")["group"], "Bad corp")
+
+
+class FirstRegistration0212Test(unittest.TestCase):
+    """[02/12] Ngày đăng ký lần đầu: ngày đầy đủ được ưu tiên; chỉ có năm → hiển thị 01/01/<năm>."""
+
+    def pick(self, *dates):
+        from src.utils.report.appendix_context import first_registration_text
+        records = [{"pass": "legal_basic", "data": {"establishment_date": d}} for d in dates]
+        when, text = first_registration_text(records)
+        return text
+
+    def test_full_date_wins_over_year_only_of_the_same_year(self):
+        self.assertEqual(self.pick("2015", "26/12/2015"), "26/12/2015")       # bug: was 01/01/2015
+        self.assertEqual(self.pick("26/12/2015", "12/2015"), "26/12/2015")
+        self.assertEqual(self.pick("26/12/2025", "12/05/2015", "2015"), "12/05/2015")
+
+    def test_partial_date_wins_only_when_entirely_earlier(self):
+        self.assertEqual(self.pick("2014", "26/12/2015"), "01/01/2014")
+        self.assertEqual(self.pick("2015", "03/2015", "26/12/2015"), "01/03/2015")
+
+    def test_year_only_is_shown_as_first_of_january(self):
+        self.assertEqual(self.pick("2015"), "01/01/2015")
+        self.assertEqual(self.pick(""), "")
+
+    def test_founding_cell(self):
+        from datetime import date
+        from src.utils.report.appendix_context import first_registration
+        records = [{"pass": "legal_basic", "data": {"establishment_date": d}} for d in ("2025", "26/12/2025")]
+        self.assertEqual(first_registration(records), date(2025, 12, 26))       # < 12 tháng tính từ ngày thật

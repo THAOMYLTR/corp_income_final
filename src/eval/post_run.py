@@ -20,6 +20,7 @@ có thể do scan mờ). Ngưỡng Instruction viết lại ở đầu file — 
 
 from __future__ import annotations
 
+import calendar
 import json
 import re
 import unicodedata
@@ -416,10 +417,20 @@ def check_groups(run: dict) -> list[dict]:
         reasons.append("DN không hoạt động")
     if "tax_code_mismatch" in codes:
         reasons.append("MST không đồng nhất")
-    founded = [d for d in (_parse_date(v.get("establishment_date")) for v in run["legal_ext"].values()
-                           if isinstance(v, dict)) if d]
+    # [02/12] ngày đầy đủ được ưu tiên; ngày chỉ ghi năm / tháng chỉ thắng khi cả giai đoạn sớm hơn
+    texts = [str(v.get("establishment_date") or "") for v in run["legal_ext"].values() if isinstance(v, dict)]
+    full = [d for d in (_parse_date(x) for x in texts if re.fullmatch(r"\s*\d{1,2}/\d{1,2}/\d{4}\s*", x)) if d]
+    partial = [(d, x) for x in texts if not re.fullmatch(r"\s*\d{1,2}/\d{1,2}/\d{4}\s*", x)
+               for d in [_parse_date(x)] if d]
+    founded = min(full) if full else None
+    for d, x in sorted(partial):
+        end = (date(d.year, 12, 31) if re.fullmatch(r"\s*\d{4}\s*", x)
+               else date(d.year, d.month, calendar.monthrange(d.year, d.month)[1]))
+        if founded is None or end < founded:
+            founded = d
+            break
     as_of = _parse_date((corp.get("meta") or {}).get("as_of")) or date.today()
-    if founded and (as_of - min(founded)).days < 365:
+    if founded and (as_of - founded).days < 365:
         reasons.append("thành lập < 12 tháng")
     if fin.get("group") == "Bad finance":
         reasons.append("Bad finance")
