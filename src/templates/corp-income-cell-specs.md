@@ -7,7 +7,7 @@ Nội dung bên dưới là khung LLM PHẢI theo — thứ tự các phần, s�
 Ô không có mục ở đây thì LLM viết theo quy tắc chung (config/prompts/report_writer.md).
 Ghi chú trong khối này không gửi cho LLM.
 
-[12/11] Khớp với corp-income-guidance.md (Instruction final) và corp-income-structure.md:
+Khớp với corp-income-guidance.md (Instruction final) và corp-income-structure.md:
 6 ô LLM viết = SanPhamDichVu (2a), TruSoChinh / NhaXuong / KhoHang / NhanXetHDKD (2b),
 KetLuanNguonThuDoanhNghiep (5b). Mọi ô khác do code điền.
 -->

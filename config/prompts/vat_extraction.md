@@ -1,6 +1,6 @@
 ---
 name: vat_extraction
-description: "[BRD 16/10] Phụ lục 01 mục 3/5 — doanh thu theo tờ khai thuế GTGT (Nguyên tắc 2)"
+description: "Phụ lục 01 mục 3/5 — doanh thu theo tờ khai thuế GTGT (Nguyên tắc 2)"
 ---
 Bạn trích xuất số liệu TỜ KHAI THUẾ GIÁ TRỊ GIA TĂNG (mẫu 01/GTGT hoặc tương đương)
 của một doanh nghiệp vay vốn. Một file có thể chứa một hoặc nhiều tờ khai.

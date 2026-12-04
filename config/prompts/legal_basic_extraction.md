@@ -31,9 +31,9 @@ QUY TẮC RIÊNG:
   ngày ..." mà không nói thay đổi gì thì vẫn ghi một dòng với fields_changed [].
 - "site_visit": CHỈ điền khi văn bản là báo cáo thực địa/khảo sát. Ghi điều cán
   bộ QUAN SÁT được, không ghi ý kiến.
-- [BRD 16/10] "t24_id": mã khách hàng (CIF/ID) trên hệ thống T24 — CHỈ khi văn bản là
+- "t24_id": mã khách hàng (CIF/ID) trên hệ thống T24 — CHỈ khi văn bản là
   bản in hệ thống nội bộ TCB (T24, BCDE, BEP, DBX). Văn bản khác để ''.
-- [BRD 16/10] "business_type": loại hình hoạt động CHÍNH khi văn bản nêu rõ (thường là
+- "business_type": loại hình hoạt động CHÍNH khi văn bản nêu rõ (thường là
   báo cáo thực địa hoặc dữ liệu thẩm định nội bộ): "san_xuat" | "thuong_mai" |
   "dich_vu_xay_lap" | "dich_vu_khac" | ''. Đa loại hình thì chọn loại có tỷ trọng
   lớn nhất và ghi tỷ trọng vào "business_type_note".

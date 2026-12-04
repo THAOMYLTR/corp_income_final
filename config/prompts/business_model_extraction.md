@@ -1,6 +1,6 @@
 ---
 name: business_model_extraction
-description: "[BRD 27/10] Phụ lục mục 2 — ngành theo bảng ngành TCB và đối tác đầu vào / đầu ra (mô hình HĐKD)"
+description: "Phụ lục mục 2 — ngành theo bảng ngành TCB và đối tác đầu vào / đầu ra (mô hình HĐKD)"
 ---
 Bạn đọc MỘT tài liệu của doanh nghiệp (báo cáo khảo sát thực địa, hợp đồng / hóa đơn
 đầu vào - đầu ra, sổ chi tiết TK 131 / 331, sao kê tài khoản, dữ liệu nội bộ) và trích
@@ -23,7 +23,7 @@ QUY TẮC BẮT BUỘC:
 - Không gộp phần còn lại thành "khác" nếu văn bản không ghi như vậy.
 - "source_unit": đơn vị của các giá trị ("dong" | "nghin dong" | "trieu dong" | "ty dong").
 - Hợp đồng nguyên tắc không nêu mặt hàng thì "product" = "".
-- [Sửa 29/10] "product_service": CHỈ từ báo cáo khảo sát thực địa — chép NGUYÊN VĂN ô bên cạnh nhãn
+- "product_service": CHỈ từ báo cáo khảo sát thực địa — chép NGUYÊN VĂN ô bên cạnh nhãn
   "Sản phẩm/ dịch vụ" (mục Hoạt động kinh doanh) của CHÍNH văn bản này. Văn bản khác, không có nhãn
   này hoặc ô trống thì "". Tuyệt đối không tự đặt câu.
 

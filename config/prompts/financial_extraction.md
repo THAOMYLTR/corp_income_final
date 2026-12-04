@@ -17,7 +17,7 @@ QUY TẮC BẮT BUỘC:
 - "period": năm "yyyy" cho kỳ cả năm; kỳ giữa niên độ ghi như in, ví dụ
   "6T/2026", "Q3/2026", "9T/2026". "period_type": "year" | "interim".
 - "end_date": ngày kết thúc kỳ "dd/mm/yyyy" nếu có.
-- [Sửa 16/10] "months": số tháng của kỳ báo cáo. Cả năm = 12. Năm đầu thành lập
+- "months": số tháng của kỳ báo cáo. Cả năm = 12. Năm đầu thành lập
   (ví dụ "từ ngày 15/08/2023 đến 31/12/2023") ghi số tháng thực tế (5). Không rõ thì null.
 - Dùng mã số chỉ tiêu (theo Thông tư 200/133) khi có để chọn đúng dòng:
   Tổng tài sản (270/300), Tài sản ngắn hạn (100), Tài sản dài hạn (200),
@@ -28,13 +28,13 @@ QUY TẮC BẮT BUỘC:
   Lợi nhuận khác (40), Lợi nhuận trước thuế (50), Lợi nhuận sau thuế (60).
 - "depreciation": chi phí khấu hao TSCĐ trong kỳ (lưu chuyển tiền tệ mã 02 hoặc
   thuyết minh), null nếu không có.
-- [BRD 16/10] BCTC theo TT133 (không chia ngắn hạn/dài hạn): vẫn ghi các dòng thành
+- BCTC theo TT133 (không chia ngắn hạn/dài hạn): vẫn ghi các dòng thành
   phần để hệ thống tự tính — "cash" (tiền và tương đương tiền), "short_term_investments"
   (đầu tư tài chính ngắn hạn), "receivables" (các khoản phải thu), "inventory" (hàng
   tồn kho), "other_assets" (tài sản khác/tài sản ngắn hạn khác). KHÔNG tự cộng.
-- [BRD 29/10] "fixed_assets": tài sản cố định — GIÁ TRỊ CÒN LẠI (ròng, sau hao mòn), mã 220 (TT200)
+- "fixed_assets": tài sản cố định — GIÁ TRỊ CÒN LẠI (ròng, sau hao mòn), mã 220 (TT200)
   hoặc dòng "Tài sản cố định" (TT133).
-- [BRD 16/10] "retained_earnings": lợi nhuận sau thuế chưa phân phối (mã 421).
+- "retained_earnings": lợi nhuận sau thuế chưa phân phối (mã 421).
   "other_income": thu nhập khác (mã 31). "interest_expense": "trong đó: chi phí lãi
   vay" (mã 23). "auditor_name": tên công ty kiểm toán (BCTC kiểm toán), '' nếu không có.
 - "unusual_items": khoản mục bất thường NÊU TRONG văn bản (phải thu khó đòi lớn,

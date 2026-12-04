@@ -89,6 +89,45 @@ class BuildLlmTest(unittest.TestCase):
         self.assertNotIn("model_kwargs", llm.kwargs)
 
 
+class Effort0412Test(unittest.TestCase):
+    """[04/12] Sonnet 5.5: no temperature unless passed; effort in the request body."""
+
+    ENV = {"MODEL_PREMIUM": "analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau", "DATABRICKS_API_TOKEN": "dapi",
+           "ANTHROPIC_API_BASE": "https://x.cloud.databricks.com/serving-endpoints"}
+
+    def build(self, env, *args, **kwargs):
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.dict(sys.modules, _fake_modules()):
+            return build_llm(*args, **kwargs)
+
+    def test_no_temperature_by_default(self):
+        llm = self.build(self.ENV, "MODEL_PREMIUM")
+        self.assertNotIn("temperature", llm.kwargs)
+        self.assertNotIn("extra_body", llm.kwargs)                          # no effort set → endpoint default
+
+    def test_effort_argument_goes_in_output_config(self):
+        llm = self.build(self.ENV, "MODEL_PREMIUM", effort="low")
+        self.assertEqual(llm.kwargs["extra_body"], {"output_config": {"effort": "low"}})
+        self.assertNotIn("temperature", llm.kwargs)
+
+    def test_effort_from_environment_and_openai_style_param(self):
+        env = {**self.ENV, "LLM_EFFORT": "Medium", "LLM_EFFORT_PARAM": "reasoning_effort"}
+        self.assertEqual(self.build(env, "MODEL_PREMIUM").kwargs["extra_body"], {"reasoning_effort": "medium"})
+        self.assertNotIn("extra_body", self.build(env, "MODEL_PREMIUM", effort="").kwargs)   # "" = none
+
+    def test_anthropic_provider_and_bad_values(self):
+        env = {"MODEL_PREMIUM": "claude-sonnet-5-5", "LLM_PROVIDER": "anthropic", "ANTHROPIC_API_KEY": "k"}
+        self.assertEqual(self.build(env, "MODEL_PREMIUM", effort="high").kwargs["model_kwargs"],
+                         {"output_config": {"effort": "high"}})
+        with self.assertRaisesRegex(ValueError, "effort"):
+            self.build(env, "MODEL_PREMIUM", effort="none")
+        with self.assertRaisesRegex(ValueError, "LLM_EFFORT_PARAM"):
+            self.build({**env, "LLM_EFFORT_PARAM": "thinking"}, "MODEL_PREMIUM", effort="low")
+
+    def test_temperature_still_sent_when_passed(self):
+        self.assertEqual(self.build(self.ENV, "MODEL_PREMIUM", temperature=0.0).kwargs["temperature"], 0.0)
+
+
 class ExplainErrorTest(unittest.TestCase):
     def test_root_cause_and_hint_behind_connection_error(self):
         class APIConnectionError(Exception):

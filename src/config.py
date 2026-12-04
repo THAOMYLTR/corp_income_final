@@ -18,6 +18,18 @@ from that environment variable and raises at startup if it is unset.
 LLM_PROVIDER unset → ``databricks_invocations`` when ANTHROPIC_API_BASE is set,
 otherwise ``openai``. ``api_key=`` (as the team notebooks pass it) overrides the
 key from the environment; ``thinking_budget`` is used by Anthropic models only.
+
+[04/12] Claude Sonnet 5.5 (and the other Claude 5.x models) REJECT ``temperature`` /
+``top_p`` / ``top_k`` with a 400 and think by default; depth is set with an EFFORT level
+instead (``low`` / ``medium`` / ``high``):
+
+- ``temperature`` is sent only when the call passes one (``build_llm(..., temperature=0.0)``
+  for an older model that still takes it). The notebook no longer passes it.
+- ``effort`` (argument, or ``LLM_EFFORT`` in the environment) goes in the request body:
+  ``LLM_EFFORT_PARAM=output_config`` (default) → ``{"output_config": {"effort": "<level>"}}``
+  — Anthropic / Databricks Claude format; ``LLM_EFFORT_PARAM=reasoning_effort`` →
+  ``{"reasoning_effort": "<level>"}`` — OpenAI format, for a gateway that only takes that.
+  Empty → nothing sent, the endpoint's default is used.
 """
 
 import os
@@ -25,6 +37,8 @@ from dataclasses import dataclass
 from typing import Any
 
 PROVIDERS = ("openai", "anthropic", "databricks", "databricks_invocations")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")        # [04/12] Sonnet 5.5 takes low / medium / high
+EFFORT_PARAMS = ("output_config", "reasoning_effort")
 
 # What each provider needs, so a missing value is named before any call is made.
 _KEY_ENV = {
@@ -50,15 +64,34 @@ def llm_provider() -> str:
     return provider
 
 
+def _effort_body(effort: str | None) -> dict[str, Any]:
+    """[04/12] The request-body fields for an effort level ({} when none is set)."""
+
+    level = (effort if effort is not None else os.getenv("LLM_EFFORT", "")).strip().lower()
+    if not level:
+        return {}
+    if level not in EFFORTS:
+        raise ValueError(f"effort={level!r}; expected one of {EFFORTS} (Sonnet 5.5: low / medium / high)")
+    param = os.getenv("LLM_EFFORT_PARAM", "output_config").strip().lower() or "output_config"
+    if param not in EFFORT_PARAMS:
+        raise ValueError(f"LLM_EFFORT_PARAM={param!r}; expected one of {EFFORT_PARAMS}")
+    return {"output_config": {"effort": level}} if param == "output_config" else {"reasoning_effort": level}
+
+
 def build_llm(
     model_env: str,
-    temperature: float = 0.1,
+    temperature: float | None = None,
     timeout_env: str = "LLM_TIMEOUT_SECONDS",
     max_tokens_env: str = "LLM_MAX_TOKENS",
     api_key: str | None = None,
     thinking_budget: int = 0,
+    effort: str | None = None,
 ):
-    """Build one chat client from environment variables."""
+    """Build one chat client from environment variables.
+
+    [04/12] ``temperature=None`` (default) → not sent (Claude 5.x rejects it). ``effort`` →
+    see the module docstring; ``None`` reads ``LLM_EFFORT``, ``""`` sends no effort.
+    """
 
     model = os.getenv(model_env, "").strip()
     if not model:
@@ -84,12 +117,14 @@ def build_llm(
 
     kwargs: dict[str, Any] = {
         "model": model,
-        "temperature": 1.0 if thinking_budget and provider == "anthropic" else temperature,
         "timeout": float(os.getenv(timeout_env, "60")),
         "max_retries": int(os.getenv("LLM_CLIENT_MAX_RETRIES", "1")),
         "max_tokens": int(os.getenv(max_tokens_env, "8192")),
         "api_key": key,
     }
+    if temperature is not None:
+        kwargs["temperature"] = 1.0 if thinking_budget and provider == "anthropic" else temperature
+    effort_body = _effort_body(effort)
     # [10/11] pacing / 429 retries: src/utils/rate_limit.call_llm (LLM_REQUESTS_PER_MINUTE)
 
     if provider == "anthropic":
@@ -99,10 +134,14 @@ def build_llm(
             kwargs["base_url"] = os.getenv("ANTHROPIC_BASE_URL")
         if thinking_budget:
             kwargs["thinking"] = {"type": "enabled", "budget_tokens": thinking_budget}
+        if effort_body:
+            kwargs["model_kwargs"] = effort_body             # extra fields of the request body
         return ChatAnthropic(**kwargs)
 
     from langchain_openai import ChatOpenAI
 
+    if effort_body:
+        kwargs["extra_body"] = effort_body                   # sent as-is in the JSON body
     if provider == "databricks":
         host = os.getenv("DATABRICKS_HOST", "").rstrip("/")
         if not host.startswith("http"):
@@ -124,7 +163,8 @@ def build_llm(
             kwargs["model_kwargs"] = {
                 "thinking": {"type": "enabled", "budget_tokens": thinking_budget}
             }
-            kwargs["temperature"] = 1.0
+            if temperature is not None:
+                kwargs["temperature"] = 1.0
         return ChatOpenAI(
             **kwargs,
             base_url=f"{base}/{model}",
