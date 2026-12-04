@@ -90,7 +90,7 @@ description: >-
   2. Phân khúc theo doanh thu thuần năm gần nhất: LC ≥ 2.000 tỷ; MM ≥ 600 tỷ; USME ≥ 200 tỷ; SME ≥ 80 tỷ; MSME < 80 tỷ. Biến động doanh thu < −20% → HĐKD suy giảm.
   3. Chất lượng lợi nhuận: < 25% → tốt, lợi nhuận đến từ hoạt động kinh doanh cốt lõi; 25% đến < 50% → trung bình, một phần lợi nhuận không đến từ hoạt động cốt lõi; ≥ 50% → kém, lợi nhuận không đến từ hoạt động cốt lõi; < 0 → không nhận xét. Ngoài ra (Thu nhập khác + DT tài chính) / LNTT > 20% → cảnh báo lợi nhuận phụ thuộc hoạt động tài chính / thu nhập khác.
   4. ROS so với ROS ngành TCB (theo phân khúc).
-  5. Cảnh báo: ROS < 0; DTT trên BCTC lệch doanh thu tờ khai VAT cùng kỳ (năm có đủ 12 tháng tờ khai) > 20%; thuế TNDN / LNTT ≠ 20% (± 2 điểm %, trừ ngành / địa bàn ưu đãi); DTT − giá vốn ≠ LN gộp (nghi đọc sai số liệu); chi phí lãi vay / dư nợ BQ 12 tháng trên CIC ngoài 6% – 14%/năm; chi phí lãi vay / LN gộp > 50%; khoản mục tài sản bất thường.
+  5. Cảnh báo: ROS < 0; DTT trên BCTC lệch doanh thu tờ khai VAT cùng kỳ (năm có đủ 12 tháng tờ khai) > 20%; thuế TNDN / LNTT ≠ 20% (± 2 điểm %, trừ ngành / địa bàn ưu đãi); DTT − giá vốn ≠ LN gộp (nghi đọc sai số liệu); chi phí lãi vay / dư nợ BQ 12 tháng trên CIC ngoài 6% – 14%/năm; chi phí lãi vay / LN gộp > 50%; biến động doanh thu ngoài khoảng −80% … +200% (nghi đọc sai số liệu / kỳ báo cáo).
 
 **Phân nhóm tài chính** (không in trên báo cáo; dùng để phân nhóm DN)
 - **Bad finance** — BCTC mâu thuẫn trọng yếu, vi phạm ít nhất một trong:

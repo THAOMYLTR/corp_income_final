@@ -2,7 +2,7 @@
 
 ## 1. Get the code (once)
 
-**Workspace → Create → Git folder** → `https://github.com/THAOMYLTR/corp-income-ocr`, branch
+**Workspace → Create → Git folder** → `https://github.com/THAOMYLTR/corp_income_final`, branch
 `main`. Later updates: **⋮ → Git → Pull**.
 
 ## 2. Tesseract on the cluster (once per cluster)
@@ -25,19 +25,30 @@ dbutils.library.restartPython()
 
 If the cluster cannot reach PyPI, ask the admin to install `requirements.txt` on the cluster.
 
-## 4. Secrets and models — notebook cell 3
+## 4. Model — Claude Sonnet 5.5 of the bank (notebook cell 2)
 
-Store the key once: `databricks secrets put-secret <scope> <key-name>` (or ask the admin).
-Then uncomment **one** block in cell 3:
+The run uses the bank's endpoint `analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau` for all three roles
+(`MODEL_DOCUMENT`, `MODEL_ECONOMY`, `MODEL_PREMIUM`). Put the connection in `.env` (template:
+`.env.example`):
 
-| You have | Set |
-|---|---|
-| Anthropic API key | `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY` from the secret |
-| A model serving endpoint | `LLM_PROVIDER=databricks`; host and token come from the notebook context — no secret |
-| A company gateway in OpenAI format | `LLM_PROVIDER=openai`, `OPENAI_API_KEY`, `OPENAI_API_BASE` |
+```env
+ANTHROPIC_API_BASE=https://<workspace>.cloud.databricks.com/serving-endpoints
+DATABRICKS_API_TOKEN=<token>          # or dbutils.secrets.get(...) in cell 2
+```
 
-and the three model names `MODEL_DOCUMENT`, `MODEL_ECONOMY`, `MODEL_PREMIUM` (endpoint names
-for `databricks`). A missing value fails in cell 5 with its name.
+`LLM_PROVIDER` stays empty: it becomes `databricks_invocations` by itself because
+`ANTHROPIC_API_BASE` is set. Cell 2 ("ĐANG DÙNG" block) sets the model names, `LLM_EFFORT=medium`,
+`LLM_MAX_TOKENS=32000`, `LLM_TIMEOUT_SECONDS=300`; values set there win over `.env`.
+
+**Sonnet 5.5 takes no temperature** (HTTP 400) and always thinks before answering. The code sends
+no temperature; depth of thinking is the **effort** set per role in cell 4 (Config): `low` for
+classification, legal representative, tax / disputes; `medium` for legal basics, shareholders,
+BCTC and the report writer. If the endpoint refuses `output_config`, set
+`LLM_EFFORT_PARAM=reasoning_effort` in cell 2.
+
+Cell 5 (`check_llm_setup(config)`) makes one tiny call per model and stops with the cause and the
+fix if one fails — run it after any change. Other providers (OpenAI, Databricks serving, Anthropic
+API) are the "THAY THẾ" blocks of cell 2.
 
 ## 5. The dossier
 
@@ -54,25 +65,33 @@ Upload to a Volume, one folder per upload box — the same boxes as the SME repo
 └── ho_so_khac/               anything else
 ```
 
-A file outside every box is skipped and named in the step log. In cell 3 set
-`CASES_DIR = Path("/Volumes/.../ho_so")`, `TESTCASE_IDS = ["khdn_abc", ...]` (folder names inside it),
-`LOAN_DATE`, `BORROWER_NAMES`, and
-`OUTPUT_DIR = Path("/Volumes/.../logs")`.
+A file outside every box is skipped and named in the step log. Files not sorted yet → run
+`sort_documents.ipynb` first: it classifies them and copies each into its box. In cell 3 of the
+main notebook set `CASES_DIR = Path("/Volumes/.../ho_so")`, `TESTCASE_IDS = ["khdn_abc", ...]`
+(folder names inside it), `LOAN_DATE`, `BORROWER_NAMES`, and `OUTPUT_DIR = Path("/Volumes/.../logs")`.
+Set `OCR_CACHE_DIR` to a Volume folder (cell 2) so a file is OCR'd only once across runs.
 
 ## 6. Run All
 
-Cell 9 prints `--- Agent Name ---` → `CORP_INCOME_AGENT` (or `EVIDENCE_GAP_CHECK` with the
-missing documents), the steps, each document's type and read method, and one conclusion per
-BRD item. Cell 10 saves everything to `OUTPUT_DIR/<testcase>_<time>/`.
+Cells 1 → 8 set up and check the model; cell 10 (**Run**) runs every case of `TESTCASE_IDS` one
+after another and shows one row per case: `OK` / `THIẾU TRÍCH XUẤT` (an extraction pass failed —
+listed) / `LỖI`. Each case is saved to `OUTPUT_DIR/<case>_<time>/` (report
+`final_response_<case>.pdf / .md`, `corp_income.json / .xlsx`, `ocr/`); the summary to
+`OUTPUT_DIR/batch_<time>.json`. Cell 12 shows one case's report. Then check the reports with
+`eval_post_run.ipynb` (same `OUTPUT_DIR`, `TESTCASE_IDS`).
 
 ## 7. Troubleshooting
 
 | Message | Fix |
 |---|---|
 | Anything about the model | Run the **`check_llm_setup(config)`** cell: it shows which settings are set (keys masked), whether `.env` exists, and the **root cause** of a failed call with the fix |
-| `MODEL_… is not set` but it is in `.env.example` | `.env.example` is never read — the file must be named `.env`, or set `os.environ[...]` in cell 3 (after any `restartPython()`) |
+| `MODEL_… is not set` but it is in `.env.example` | `.env.example` is never read — the file must be named `.env`, or set `os.environ[...]` in cell 2 (after any `restartPython()`) |
+| `400` mentioning `temperature` / `top_p` | Sonnet 5.5 refuses sampling parameters: a `build_llm(..., temperature=…)` call or old code is still sending one — remove it, use `effort` |
+| `400` mentioning `output_config` / `effort` | Set `LLM_EFFORT_PARAM=reasoning_effort` in cell 2; or `LLM_EFFORT=` (empty) to send none |
+| An extraction fails with cut / invalid JSON, or times out | Thinking uses output tokens and time: `LLM_MAX_TOKENS=32000`, `LLM_TIMEOUT_SECONDS=300` (cell 2) |
+| MLflow `PydanticSerializationUnexpectedValue … 'reasoning'` | Only a logging warning (the answer carries a thinking block); results are fine. Hide: `logging.getLogger("mlflow").setLevel(logging.ERROR)` |
 | `Connection error.` | Only a wrapper; the check cell prints the cause behind it (DNS, firewall, certificate, proxy) |
-| `MODEL_… is not set` / `LLM_PROVIDER=… needs …` | Cell 3 — the named variable |
+| `MODEL_… is not set` / `LLM_PROVIDER=… needs …` | Cell 2 (or `.env`) — the named variable |
 | `401` / `authentication` | Wrong or expired key |
 | `404` / `not_found` | Wrong model or endpoint name, or base URL |
 | `No module named 'cv2'` (or another package) | Run the step 3 cell: `%pip install -r requirements.txt` **then** `dbutils.library.restartPython()`, and re-run from the top. OpenCV is `opencv-python-headless` |

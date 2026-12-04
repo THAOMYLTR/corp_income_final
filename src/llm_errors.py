@@ -10,7 +10,7 @@ from __future__ import annotations
 
 _HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
     (("missing credentials", "api_key client option must be set", "no api key"),
-     "Chưa có API key: đặt OPENAI_API_KEY (hoặc key của LLM_PROVIDER) trong .env / cell 3."),
+     "Chưa có API key: đặt OPENAI_API_KEY (hoặc key của LLM_PROVIDER) trong .env / cell 2 (LLM settings)."),
     (("401", "invalid_api_key", "incorrect api key", "authentication", "unauthorized"),
      "Key sai hoặc hết hạn; hoặc đang gửi token Databricks cho OpenAI (kiểm tra api_key=...)."),
     (("403", "permission_denied", "forbidden"),
