@@ -1,154 +1,147 @@
 # Corp Income — Thẩm định nguồn thu doanh nghiệp
 
-A **LangGraph** pipeline that reads a corporate (KHDN) dossier and writes the BRD's
-**"Appendix - Corp income"** report — *Thẩm định nguồn thu doanh nghiệp* — for a retail borrower
-whose repayment source is a company they own or hold capital in.
+A **LangGraph** pipeline that reads a corporate (KHDN) dossier and writes the
+**"Phụ lục 01 — Thẩm định nguồn thu doanh nghiệp"** report for a retail borrower whose repayment
+source is a company they own or hold capital in. This repo runs the **Corp Income Agent (CIA)** of
+the BRD document matrix.
 
-It follows the **BRD of 27/10/2026** and its **document matrix** (`BRD_documentmatrix`): the
-dossier is sorted into the matrix's folders, each document type is tagged with the matrix agents
-that use it, and this repo runs the **Corp Income Agent (CIA)**.
-
-The entry point is the notebook [local_underwriting_agents.ipynb](local_underwriting_agents.ipynb);
-all logic lives in [src/](src/). What changed: [docs/CHANGES-BRD-2910.md](docs/CHANGES-BRD-2910.md) (output template of 29/10), [docs/CHANGES-BRD-2710.md](docs/CHANGES-BRD-2710.md) (BRD + document matrix of 27/10).
+- **Business rules** — one consolidated Instruction, latest logic only:
+  [src/templates/corp-income-guidance.md](src/templates/corp-income-guidance.md)
+- **Report layout** — [src/templates/corp-income-structure.md](src/templates/corp-income-structure.md)
+- **Where every cell of the report comes from** (source documents, code or LLM, rule, file to check):
+  [docs/TRUY-NGUON-OUTPUT.md](docs/TRUY-NGUON-OUTPUT.md)
+- **LLM** — Claude Sonnet 5.5 through the bank's Databricks endpoint; depth set by **effort**, no
+  temperature ([Configuration](#configuration)).
+- **What changed and when** — [Change log](#change-log)
 
 ---
 
 ## Table of Contents
 
-- [How it works in one paragraph](#how-it-works-in-one-paragraph)
 - [Workflow](#workflow)
+- [The four notebooks](#the-four-notebooks)
+- [Inside the pipeline](#inside-the-pipeline)
 - [Folders and document matrix](#folders-and-document-matrix)
-- [The report (output template)](#the-report-output-template)
+- [The report](#the-report)
 - [Who computes what](#who-computes-what)
 - [Project structure](#project-structure)
 - [Installation](#installation)
-- [Configuration (.env)](#configuration-env)
+- [Configuration](#configuration)
 - [Running it](#running-it)
 - [Outputs](#outputs)
 - [Tests](#tests)
+- [Change log](#change-log)
 - [Known limits and open points](#known-limits-and-open-points)
-
----
-
-## How it works in one paragraph
-
-Files are put in the folder of their document-matrix section. Each file is read once (PDF text
-layer, OCR, Word, Excel), classified by keywords (an LLM only breaks ties), and every LLM
-extraction pass the matrix flags for its type turns it into JSON. **Code** then does every check,
-number, ratio, threshold and group of the BRD and fills the template; **one LLM call** writes only
-the free-text cells (products, addresses, business-activity comment, conclusion) and is shown
-every code result so it cannot contradict them.
 
 ---
 
 ## Workflow
 
-### Pipeline (LangGraph, deterministic — no LLM decides the next step)
+```mermaid
+flowchart LR
+    RAW[("Raw dossiers<br/>RAW_DIR/&lt;case&gt;/…")] --> S["① sort_documents.ipynb<br/>classify every file by the<br/>document matrix, copy it<br/>into its upload folder"]
+    S --> REV{{"Review table<br/>logs/phan_loai/&lt;case&gt;.csv<br/>fix with CORRECTIONS"}}
+    REV --> CASES[("Sorted dossiers<br/>CASES_DIR/&lt;case&gt;/&lt;folder&gt;/")]
+    CASES --> M["② local_underwriting_agents.ipynb<br/>run_cases: every case<br/>one after another"]
+    M --> OUT[("logs/&lt;case&gt;_&lt;time&gt;/<br/>final_response_&lt;case&gt;.pdf/.md<br/>corp_income.json/.xlsx · ocr/")]
+    OUT --> E["③ eval_post_run.ipynb (no LLM)<br/>report vs OCR · tables vs data<br/>Instruction formulas recomputed<br/>coverage score (target 95%)"]
+    REV -. "reviewed labels" .-> C["④ compare_classifiers.ipynb<br/>accuracy + cost of the<br/>classification model<br/>(e.g. Sonnet vs GLM)"]
+```
+
+Already-sorted dossiers skip ①. ④ is optional: it picks the model used for classification.
+
+---
+
+## The four notebooks
+
+| # | Notebook | Calls the LLM | What it does | Main output |
+|---|---|---|---|---|
+| ① | [sort_documents.ipynb](sort_documents.ipynb) | only on ties | Reads each raw file (OCR if scanned), classifies it with the **same** classifier as the pipeline, **copies** it into `CASES_DIR/<case>/<upload folder>/` (originals untouched). Unrecognised → `ho_so_khac`. | `logs/phan_loai/<case>.csv` — type, folder, confidence, method, "cần xem lại" |
+| ② | [local_underwriting_agents.ipynb](local_underwriting_agents.ipynb) | yes | Runs every case of `TESTCASE_IDS` one after another; one failing case does not stop the batch. | `logs/<case>_<time>/…`, summary `logs/batch_<time>.json` |
+| ③ | [eval_post_run.ipynb](eval_post_run.ipynb) | no | Checks each final report: A. names / numbers vs OCR text · B. tables vs `corp_income.json` · C. Instruction formulas and groups recomputed by independent code · D. LLM cells. Scores **coverage** = template items shown and correct / items present in the dossier. | `eval_<time>.csv`, `coverage_<time>.csv`, per case `eval_…csv`, `coverage_…csv` |
+| ④ | [compare_classifiers.ipynb](compare_classifiers.ipynb) | yes | Runs two or more models on reviewed labels with the pipeline's own prompt: accuracy (all files / ambiguous files / pipeline), stability across runs, tokens, cost per 1,000 files. | `logs/so_sanh_phan_loai_<time>.csv` |
+
+Use the same `CASES_DIR`, `OUTPUT_DIR` and `TESTCASE_IDS` in ①, ② and ③.
+
+---
+
+## Inside the pipeline
+
+Deterministic LangGraph — no LLM decides the next step.
 
 ```mermaid
 flowchart TD
-    START([Notebook: folder of the dossier + loan date + borrower]) --> D[discover_documents<br/>files inside the 7 matrix folders]
-    D --> C[classify_documents<br/>read text: PDF layer / OCR / Word / Excel<br/>keyword match against document_matrix.yaml<br/>LLM only when unsure]
-    C --> G{evidence_gap_check<br/>any legal document?}
-    G -->|no| STOP([END — says what is missing])
-    G -->|yes| X[extract_documents — LLM passes, one per flag<br/>M1 legal basics · M2 shareholders · M3 legal rep<br/>M4 tax / disputes · M5 BCTC · M6 VAT<br/>M7 CIC S10A/R20 · M8 business plan · M9 business model]
-    X --> R[fetch_reference_data<br/>internal / external data, watchlist]
-    R --> A[CIA — corp income agent]
-    A --> CODE[Code: checks, ratios, groups,<br/>diagram, tables, income value]
-    CODE --> LLM[One LLM call: free-text cells<br/>+ rewrite of 2 comment drafts,<br/>numbers guarded]
-    LLM --> OUT([Report .md/.pdf · Excel · JSON · OCR text])
+    START(["run_cases → supervisor.process(case folder, loan date, borrower)"]) --> D["discover_documents<br/>files inside the 7 upload folders"]
+    D --> C["classify_documents<br/>read: PDF text layer / OCR / Word / Excel<br/>keywords vs document_matrix.yaml<br/>LLM only when two types are close"]
+    C --> G{"evidence_gap_check<br/>any legal document?"}
+    G -->|no| STOP(["END — says what is missing"])
+    G -->|yes| X["extract_documents — LLM copies values into JSON<br/>M1 legal basics · M2 shareholders · M3 legal rep · M4 tax / disputes<br/>M5 BCTC · M6 VAT · M7 CIC S10A/R20 · M8 business plan · M9 business model"]
+    X --> R["fetch_reference_data<br/>internal / external data, watchlist"]
+    R --> CODE["CIA — code<br/>checks, ratios, warnings, groups (finance · bureau · corp),<br/>business-model diagram, tables, income value"]
+    CODE --> CA["LLM — credit assessment<br/>decision forced by the corp group:<br/>Bad → Không sử dụng · Normal → tối đa có điều kiện"]
+    CA --> W["LLM — writes the 6 free-text cells<br/>framed by corp-income-cell-specs.md"]
+    W --> OUT(["final_response .md/.pdf · corp_income .json/.xlsx<br/>*_extraction.json · ocr/"])
 ```
 
-### From folder to report section
-
-```mermaid
-flowchart LR
-    subgraph Folders["Folders (document matrix sections)"]
-        I["I. ho_so_phap_ly<br/>100 ĐKKD/Điều lệ/Sổ cổ đông · 101 giấy phép<br/>nhà xưởng · thực địa"]
-        II["II. ho_so_tai_chinh<br/>200 BCTC · 205 VAT / sao kê / PM bán hàng<br/>tồn kho, TK 131/331"]
-        III["III. ho_so_vay_von<br/>302 PAKD · 301 hợp đồng/hóa đơn<br/>tiến độ hợp đồng"]
-        IV["IV. ho_so_tai_san_dam_bao<br/>400 TSBĐ · 401 chứng thư"]
-        V["V. ho_so_noi_bo<br/>208 CIC · CIC liên quan · 708 blacklist<br/>internal / external data"]
-        VII["VII. ho_so_soan_thao_noi_bo<br/>701 khảo sát & đề xuất · ảnh · 706 giới hạn TD"]
-        VIII["VIII. ho_so_khac<br/>overlay CIC, adhoc"]
-    end
-    subgraph CIA["CIA reads (matrix agent → report section)"]
-        LA["LA → 1. Pháp lý"]
-        BA["BA → 2. Hoạt động kinh doanh"]
-        FS["FS → 3. Tài chính"]
-        CR["CR / RA → 4. Dư nợ tại TCTD"]
-        CP["CP → 5. Kết luận nguồn thu"]
-    end
-    I --> LA & BA
-    II --> FS & BA
-    III --> BA & FS & CP
-    V --> CR & LA
-    VII --> BA & FS & CR & CP
-    VIII --> CIA
-    IV -.->|"RA, CP only — not read by CIA"| X((listed only))
-```
+Every LLM call goes through one pacer (`src/utils/rate_limit.py`): requests per minute and
+429 retries (`LLM_REQUESTS_PER_MINUTE`, `LLM_RATE_LIMIT_RETRIES`).
 
 ---
 
 ## Folders and document matrix
 
 The matrix is [src/agents/documents/document_matrix.yaml](src/agents/documents/document_matrix.yaml) —
-the single source of truth. Each type carries its matrix **code**, its **matrix_agents**
-(CIA, LA, BA, FS, RA, CP, CR), the matrix **validation** rules (shown as a checklist in the Excel
-"Hồ sơ" sheet), keywords, and which extraction passes run on it. CIA reads a type exactly when
-the matrix lists CIA for it (the loader refuses a matrix where the two disagree).
+the single source of truth: each document type's matrix code, matrix agents, validation checklist,
+keywords, and which extraction passes run on it.
 
 | Folder | Matrix | What goes in |
 |---|---|---|
-| `ho_so_phap_ly` | I | **100** ĐKKD / GCN ĐKDN / GCN ĐT, điều lệ, sổ cổ đông / sổ thành viên, chuyển nhượng vốn · **101** giấy phép ngành nghề có điều kiện · hồ sơ quyền sử dụng nhà xưởng (HĐ thuê, GCN QSDĐ) · báo cáo khảo sát thực địa · QĐ bổ nhiệm, xử phạt, thanh tra, tranh chấp |
-| `ho_so_tai_chinh` | II | **200** BCTC 2 năm, thuyết minh · **205** tờ khai VAT (thay thế: sao kê TK 6 tháng, phần mềm bán hàng 12 tháng) · chi tiết tồn kho / phải thu (TK 131) / phải trả (TK 331) · thông báo nợ thuế, BHXH |
-| `ho_so_vay_von` | III | **302** phương án kinh doanh / đề nghị cấp tín dụng · **301** hợp đồng, hóa đơn đầu vào – đầu ra · hồ sơ tiến độ thực hiện hợp đồng |
-| `ho_so_tai_san_dam_bao` | IV | **400** hồ sơ TSBĐ · **401** chứng thư định giá (RA, CP — not read by CIA) |
-| `ho_so_noi_bo` | V | **208** CIC doanh nghiệp (S10A, R20) · CIC ĐDPL / cổ đông ≥ 30% · **708** blacklist / fraud · external data (tracuunnt, masothue, bocaodientu) · internal data (T24, BCDE, BEP, DBX, VIRAC) |
-| `ho_so_soan_thao_noi_bo` | VII | **701** báo cáo khảo sát và đề xuất tín dụng, ảnh khảo sát · **706** báo cáo giới hạn tín dụng |
-| `ho_so_khac` | VIII | overlay CIC, báo cáo adhoc, hồ sơ ngoài danh mục (read as context) |
+| `ho_so_phap_ly` | I | ĐKKD / GCN ĐKDN, điều lệ, sổ cổ đông / thành viên, chuyển nhượng vốn · giấy phép ngành nghề · quyền sử dụng nhà xưởng · báo cáo khảo sát thực địa · QĐ bổ nhiệm, xử phạt, tranh chấp |
+| `ho_so_tai_chinh` | II | BCTC 2 năm, thuyết minh · tờ khai VAT (or sao kê, phần mềm bán hàng) · chi tiết tồn kho / TK 131 / TK 331 · nợ thuế, BHXH |
+| `ho_so_vay_von` | III | phương án kinh doanh / đề nghị cấp tín dụng · hợp đồng, hóa đơn đầu vào – đầu ra |
+| `ho_so_tai_san_dam_bao` | IV | TSBĐ, chứng thư định giá (not read by CIA) |
+| `ho_so_noi_bo` | V | CIC doanh nghiệp (S10A, R20) · blacklist · tra cứu bên ngoài (masothue, bocaodientu…) · dữ liệu nội bộ (T24, BCDE, BEP, DBX) |
+| `ho_so_soan_thao_noi_bo` | VII | báo cáo khảo sát và đề xuất tín dụng, ảnh khảo sát |
+| `ho_so_khac` | VIII | anything else (read as context) |
 
-Step-by-step for the people filing the dossier (Vietnamese): [docs/HUONG-DAN-XEP-HO-SO.md](docs/HUONG-DAN-XEP-HO-SO.md).
+Filing guide for the people preparing dossiers (Vietnamese): [docs/HUONG-DAN-XEP-HO-SO.md](docs/HUONG-DAN-XEP-HO-SO.md).
+Not sorted yet → notebook ①.
 
 ---
 
-## The report (output template)
-
-[src/templates/corp-income-structure.md](src/templates/corp-income-structure.md) follows the
-**BRD of 29/10/2026** (more compact than 27/10). Table headers and row labels are written in the
-template; code fills cells and data rows:
+## The report
 
 | Section | Content |
 |---|---|
-| **1. Pháp lý** | a. ID T24 · MST · năm thành lập ("Đăng ký lần đầu … thay đổi lần thứ …") · NĐDPL · tình trạng hoạt động (bold red when not operating) |
-| | b. **Tên thành viên góp vốn/ ban lãnh đạo \| Tỷ lệ vốn góp (%) \| Chức vụ \| Mối quan hệ \| Mức độ ảnh hưởng tới KH \| Đánh giá năng lực, uy tín, kinh nghiệm** — % from sổ cổ đông → điều lệ; the last four from the site-visit report · "Cảnh báo pháp lý" only when there is one |
-| **2. Hoạt động kinh doanh** | a. Sản phẩm/ dịch vụ · b. Địa chỉ (TSC; nhà xưởng / kho hàng only when the dossier has them) · Mô hình hoạt động kinh doanh (5-tier diagram) · "Cảnh báo HĐKD" only when there is one |
-| **3. Tài chính** | Nguồn · a. **Cơ cấu tài sản, nguồn vốn**: Tổng tài sản + the asset lines ≥ 20% (N-2, N-1, % tỷ trọng) and one comment on the structure · b. **Quy mô & tăng trưởng & chỉ số**: DTT, LNST (Tăng trưởng = năm sau / năm trước − 1, "+x%" / "-x%"), ROS, hệ số TT hiện hành, one comment |
-| **4. Dư nợ tại TCTD** | a. Table with one column per TCTD + Tổng (ngắn hạn, dài hạn, cho thuê TC, tổng, %, BQ 12 tháng, cam kết ngoại bảng, TSBĐ) and, to its right, a **chart of the debt by month** from CIC S10A · b. nợ cần chú ý, nợ xấu |
-| **5. Kết luận nguồn thu** | a. **Dự phóng kinh doanh** (only with a PAKD): TH vs KH (DTT, giá vốn, LNST, tăng/giảm, cơ sở) and ROS / tăng trưởng theo ngành TCB vs theo dự phóng · b. Đề xuất + giá trị nguồn thu theo công thức BRD |
+| **1. Pháp lý** | a. ID T24 · MST · năm thành lập (ngày đăng ký lần đầu) · NĐDPL · tình trạng hoạt động (đỏ đậm khi không hoạt động) · b. thành viên góp vốn / ban lãnh đạo: tỷ lệ, chức vụ, quan hệ, ảnh hưởng, năng lực; người vay "(*)" · Cảnh báo pháp lý |
+| **2. Hoạt động kinh doanh** | Sản phẩm / dịch vụ · Địa chỉ (TSC, nhà xưởng, kho hàng) · sơ đồ mô hình HĐKD · Cảnh báo HĐKD |
+| **3. Tài chính** | Nguồn · a. cơ cấu tài sản: khoản mục ≥ 20% tổng TS, N-2 / % / N-1 / %, HSTT · b. DTT, LNST, tăng / giảm, ROS — each with the code's comments |
+| **4. Dư nợ tại TCTD** | Table per TCTD + chart of the debt by month (CIC S10A) · nợ cần chú ý, nợ xấu |
+| **5. Kết luận nguồn thu** | a. dự phóng theo PAKD (only with a PAKD) · b. Đề xuất + giá trị nguồn thu |
 
-Grouping (Bad / Normal / Good finance, bureau, corp) is still computed and drives the conclusion,
-but the 29/10 template no longer shows the group tables. Edit the template to change the layout —
-no Python change, as long as the `{{placeholders}}` stay.
+Change the layout in `corp-income-structure.md` — no Python change, as long as the
+`{{placeholders}}` stay.
 
 ---
 
 ## Who computes what
 
-[18/11] Bảng chi tiết từng ô của output (hồ sơ nguồn, CODE / LLM, luật, file đối chiếu):
-`docs/TRUY-NGUON-OUTPUT.md`.
+**Code** does every number, check, warning, group and the income value; the **LLM** copies values
+out of documents (extraction), gives one credit assessment, and writes 6 cells. The full rules are in
+the [Instruction](src/templates/corp-income-guidance.md); every cell is traced in
+[docs/TRUY-NGUON-OUTPUT.md](docs/TRUY-NGUON-OUTPUT.md).
 
-| Rule (BRD 27/10) | Done by | Where |
-|---|---|---|
-| Field priority ĐKKD → Điều lệ / Sổ cổ đông → thực địa; mismatches; status; 12-month changes; borrower %, NĐDPL | code | `calculator/legal_checks.py`, `utils/report/appendix_context.py` |
-| Mô hình HĐKD: source priority, top 5 by value, suppliers left / buyers right, no invented rows, share only when given | code (LLM pass M9 only reads each document) | `calculator/business_model.py` |
-| Ngành theo bảng ngành TCB, ROS ngành, tăng trưởng ngành | LLM picks one name from the list (M9); code looks it up in the company's segment (SME / USME / MM / LC by revenue) | `calculator/industry.py`, `src/templates/bang-nganh-tcb.csv` |
-| Nguyên tắc 1 (TT200 / TT133), 2 (tờ khai VAT), 3 (biến động DT, ROS, HSTT); dấu hiệu bất thường BCTC; trạng thái tài chính; Bad / Normal / Good finance | code | `calculator/financial_metrics.py` |
-| CIC ≤ 1 tháng; bảng theo TCTD; nợ cần chú ý / nợ xấu; Bad / Normal / Good bureau (incl. chậm thanh toán thẻ 3 năm) | code | `calculator/cic_metrics.py` |
-| Bad / Normal / Good corp | code | `appendix_context.corp_group` |
-| Giá trị nguồn thu: LNST hợp lý, or projection with PAKD (min[PAKD; DT × (1 + tăng trưởng ngành × 1,5 if Good corp)], ROS = min{PAKD; max[lịch sử; ngành]}); LNST trả nợ TDH; lợi tức tối đa cho KHCN | code | `financial_metrics.income_estimate` |
-| Sản phẩm/dịch vụ, địa chỉ, nhận xét HĐKD, kết luận (wording) | LLM, framed by `corp-income-cell-specs.md` | `agents/report_writer.py` |
-| Nhận xét pháp lý (cảnh báo 1b), nhận xét tài chính 3a / 3b | code only (`POLISH_CELLS` is empty — no LLM rewrite) | `appendix_context.py`, `financial_metrics.py` |
+| Area | Rule (current) | Done by | Where |
+|---|---|---|---|
+| Legal | Field priority ĐKKD → Điều lệ → Sổ cổ đông → thực địa; founding date = earliest first registration (full date wins; year only → 01/01/year); TNHH MTV / DNTN owner 100%; mismatches warned in 1b | code | `calculator/legal_checks.py`, `utils/report/appendix_context.py` |
+| Business model | Source priority, top 5 by value, suppliers left / buyers right, nothing invented | code (M9 only reads each document) | `calculator/business_model.py` |
+| Industry | Name picked from the TCB table (M9); ROS / growth looked up for the company's segment | LLM + code | `calculator/industry.py`, `templates/bang-nganh-tcb.csv` |
+| Finance | Audited BCTC before tax BCTC; TT133 derivation; HSTT, ROS, growth; earnings quality = (LN khác + DT TC) / LNTT; BCTC anomalies; Bad / Good / Normal finance (Good: growth > 0%, ROS > 0, HSTT ≥ 1) | code | `calculator/financial_metrics.py` |
+| CIC | Report ≤ 31 days; table per TCTD (bank short names); nợ cần chú ý / nợ xấu; Bad / Good / Normal bureau | code | `calculator/cic_metrics.py`, `calculator/banks.py` |
+| Corp group | Bad: not operating · **MST** not consistent · < 12 months · Bad finance · Bad bureau. Good: Good finance + Good bureau + not Bad | code | `appendix_context.corp_group` |
+| Income value | LNST hợp lý (historical, or PAKD: DT = min[PAKD; max(VAT; DT × (1 + g × 1,5 if Good))], ROS = min{PAKD; max[N; ngành]}) − (gốc TDH − khấu hao; 0 if unknown) × tỷ lệ góp vốn of the borrower | code | `financial_metrics.income_estimate` |
+| Decision | Use / use with conditions / do not use — forced by the corp group | LLM, guarded by code | `agents/report_writer.py`, `config/prompts/credit_assessment.md` |
+| Free text | Sản phẩm / dịch vụ, 3 addresses, Cảnh báo HĐKD, Đề xuất | LLM, one frame per cell | `templates/corp-income-cell-specs.md`, `config/prompts/report_writer.md` |
 
 ---
 
@@ -156,36 +149,47 @@ no Python change, as long as the `{{placeholders}}` stay.
 
 ```
 .
-├── local_underwriting_agents.ipynb   # Entry point — driver notebook
-├── config/prompts/                   # Every LLM prompt, one Markdown file each
+├── sort_documents.ipynb              # ① classify raw files into the upload folders
+├── local_underwriting_agents.ipynb   # ② run the cases → reports
+├── eval_post_run.ipynb               # ③ check the reports (no LLM), coverage score
+├── compare_classifiers.ipynb         # ④ accuracy + cost of classification models
+├── config/prompts/                   # every LLM prompt, one Markdown file each
 ├── src/
-│   ├── config.py                     # build_llm (+ LLM_PROVIDER) and Config
-│   ├── prompts.py                    # The only reader of config/prompts/
-│   ├── types.py
+│   ├── config.py                     # build_llm (provider, effort, max tokens) and Config
+│   ├── llm_check.py                  # check_llm_setup: one test call per model
+│   ├── prompts.py                    # the only reader of config/prompts/
 │   ├── agents/
-│   │   ├── supervisor.py             # LangGraph + EXTRACTION_PASSES (M1–M9)
-│   │   ├── specialist.py             # CIA: records → checks → template → one LLM call
-│   │   ├── report_writer.py          # The LLM call for the free-text cells
-│   │   ├── documents/                # discovery, classification, document_matrix.yaml/.py
+│   │   ├── supervisor.py             # LangGraph + extraction passes M1–M9
+│   │   ├── specialist.py             # CIA: records → checks → template → LLM cells
+│   │   ├── report_writer.py          # credit assessment + free-text cells
+│   │   ├── documents/                # discovery, classification, document_matrix.yaml
 │   │   ├── extraction/               # one module per pass (LLM → JSON)
-│   │   └── calculator/               # legal_checks, financial_metrics, cic_metrics,
+│   │   └── calculator/               # legal_checks, financial_metrics, cic_metrics, banks,
 │   │                                 # business_model, industry, borrowers
+│   ├── eval/
+│   │   ├── post_run.py               # ③ checks A–D
+│   │   ├── coverage.py               # ③ coverage score
+│   │   └── classifier_compare.py     # ④ model comparison
 │   ├── templates/
-│   │   ├── corp-income-structure.md  # The report layout (Appendix - Corp income)
-│   │   ├── corp-income-guidance.md   # BRD guidance given to the LLM
-│   │   ├── corp-income-cell-specs.md # Frame of each LLM-written cell
-│   │   ├── bang-nganh-tcb.csv        # PL1 — bảng ngành TCB: 4 phân khúc × 110 ngành (ROS, tăng trưởng)
-│   │   └── bang-nganh-tcb-b2b-b2c.csv # PL1 — bảng phụ MSME/SME theo B2B/B2C (chưa dùng)
-│   └── utils/                        # reading (OCR, PDF, Word, Excel), report rendering, Excel export
-├── samples/<testcase>/<folder>/      # The dossier, one sub-folder per matrix section (git-ignored)
-├── logs/                             # Run outputs (git-ignored)
+│   │   ├── corp-income-guidance.md   # the Instruction (business rules, consolidated)
+│   │   ├── corp-income-structure.md  # the report layout
+│   │   ├── corp-income-cell-specs.md # frame of each LLM-written cell
+│   │   ├── bang-nganh-tcb.csv        # TCB industry table: segment × industry (ROS, growth)
+│   │   ├── bang-phan-bo-nganh.csv    # industry allocation table
+│   │   ├── bang-viet-tat-ngan-hang.txt  # bank short names (4a)
+│   │   └── danh-sach-kiem-toan-loai-tru.txt  # excluded auditors (Bad finance)
+│   └── utils/
+│       ├── batch.py                  # run_cases, save_run
+│       ├── sorting.py                # ① sort_cases
+│       ├── rate_limit.py             # requests-per-minute pacer, 429 retries
+│       ├── reading/                  # OCR, PDF, Word, Excel (+ OCR cache)
+│       └── report/                   # report HTML / PDF, chart, diagram, Excel export
+├── samples/<case>/<folder>/          # dossiers (git-ignored)
+├── logs/                             # outputs (git-ignored)
 ├── testing/                          # unittest, no API key needed
 ├── scripts/install_tesseract.sh      # Databricks cluster init script
-└── docs/                             # changes, filing guide, technical notes, Databricks set-up
+└── docs/                             # change log, cell tracing, filing guide, Databricks set-up
 ```
-
-There are no `__init__.py` files under `src/`: it is a namespace package imported from the
-project root as `src.agents.supervisor`.
 
 ---
 
@@ -199,91 +203,130 @@ sudo apt-get install tesseract-ocr tesseract-ocr-vie      # Ubuntu / Databricks 
 pip install -r requirements.txt
 ```
 
-PDF export needs WeasyPrint's native libraries; without them the notebook still saves the
-`.md`, `.xlsx` and JSON files. Databricks: [docs/DATABRICKS.md](docs/DATABRICKS.md).
+PDF export needs WeasyPrint's native libraries; without them the `.md`, `.xlsx` and JSON files are
+still saved. Databricks: [docs/DATABRICKS.md](docs/DATABRICKS.md).
 
 ---
 
-## Configuration (.env)
+## Configuration
 
-Copy `.env.example` → `.env` (on Databricks set the same names from `dbutils.secrets`):
+`.env` (template: [.env.example](.env.example)); on Databricks, values set in **cell 2** of the
+notebooks win over `.env`.
 
 ```env
-LLM_PROVIDER=openai          # openai | anthropic | databricks
-MODEL_DOCUMENT=gpt-4o-mini   # classification tie-break
-MODEL_ECONOMY=gpt-4o-mini    # cheaper passes
-MODEL_PREMIUM=gpt-4o         # legal passes, BCTC, report writer
-OPENAI_API_KEY=…   ANTHROPIC_API_KEY=…   DATABRICKS_HOST=…  DATABRICKS_TOKEN=…
+# Bank endpoint (Databricks) — LLM_PROVIDER is picked automatically (databricks_invocations)
+ANTHROPIC_API_BASE=https://<workspace>/serving-endpoints
+DATABRICKS_API_TOKEN=…
+MODEL_DOCUMENT=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau   # classification tie-break
+MODEL_ECONOMY=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau    # legal rep, tax / disputes
+MODEL_PREMIUM=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau    # legal, shareholders, BCTC, CIC, writer
+LLM_EFFORT=medium            # low | medium | high — default; the notebook sets it per role
+LLM_EFFORT_PARAM=output_config   # or reasoning_effort if the endpoint refuses output_config
+LLM_MAX_TOKENS=32000         # thinking counts toward the output tokens
+LLM_TIMEOUT_SECONDS=300
+LLM_REQUESTS_PER_MINUTE=0    # 0 = learn the limit from 429s
+OCR_CACHE_DIR=/Volumes/…/ocr_cache   # ① and ② then OCR each file only once
 ```
 
-The VAT, CIC, plan and business-model passes use `financial_extraction_llm` unless the notebook
-sets their own LLM. An unset model or key raises at start-up, naming the variable.
+**Sonnet 5.5 and effort.** Claude Sonnet 5.5 rejects `temperature` / `top_p` / `top_k` (HTTP 400)
+and always thinks first. `build_llm` therefore sends **no temperature** unless a call passes one, and
+sets the depth of thinking with **effort**:
+
+| Role (notebook ② cell Config) | Effort |
+|---|---|
+| classification · legal rep · tax / disputes | `low` |
+| legal basics · shareholders · BCTC · writer + credit assessment | `medium` |
+
+Effort changes how much the model thinks, not randomness: runs can differ slightly — numbers,
+groups and the income value are code and do not. Measure stability with ③ (run a case twice).
+Another provider: `LLM_PROVIDER=openai | anthropic | databricks`; an older model that still takes a
+temperature: `build_llm(..., temperature=0.0, effort="")`. After any change run the
+`check_llm_setup(config)` cell — one test call per model.
 
 ---
 
 ## Running it
 
-0. [30/11] Dossier not sorted into the section folders yet → run **`sort_documents.ipynb`** first: it reads and
-   classifies every file of `RAW_DIR/<case_id>/` with the same classifier (document matrix) and copies it into
-   `CASES_DIR/<case_id>/<section>/`, with a review table per case (`logs/phan_loai/<case_id>.csv`).
-1. Put each dossier in `samples/<case_id>/` with one sub-folder per matrix section (table above).
-2. Open the notebook. **Cell 3** — inputs ([12/11] many cases in one run):
+1. **Sort** (raw dossiers only) — ① `sort_documents.ipynb`: `RAW_DIR`, `CASES_DIR`, `TESTCASE_IDS`
+   → run → check the rows "cần xem lại" → fix with `CORRECTIONS` and run again.
+2. **Run** — ② `local_underwriting_agents.ipynb`, cell 3:
    ```python
-   CASES_DIR = PROJECT_ROOT / "samples"  # folder holding the case folders (or a /Volumes/... path)
-   TESTCASE_IDS = ["case_1", "case_2"]  # case folder names; one case = ["case_1"]
-   PER_CASE = {}                        # per-case overrides, e.g. {"case_2": {"input_paths": [...]}}
-   LOAN_PROGRAM = "KHDN"
-   AGENT = "CORP_INCOME_AGENT"          # CIA
-   LOAN_DATE = "27/10/2026"             # 12-month / 1-month checks end here; None = today
-   BORROWER_NAMES = []                  # [] = found in ho_so_vay_von; fill in to override
-   ANNUAL_LT_PRINCIPAL = None           # nghĩa vụ trả gốc TDH hằng năm của DN (đồng), if known
+   CASES_DIR = PROJECT_ROOT / "samples"  # or Path("/Volumes/.../ho_so")
+   TESTCASE_IDS = ["case_1", "case_2"]  # case folder names
+   PER_CASE = {}                        # per-case overrides, e.g. {"case_2": {"borrower_names": [...]}}
+   LOAN_DATE = None                     # 12-month / 31-day checks end here; None = today
+   BORROWER_NAMES = []                  # [] = found in the dossier
+   ANNUAL_LT_PRINCIPAL = None           # nghĩa vụ trả gốc TDH hằng năm (đồng), if known
    ```
-3. Run the cells in order: parameters → config → model check → imports → **Run** (`run_cases`: cases one after
-   another, one summary row each). The last cell shows one case's report.
-4. [01/12] Check the reports: **`eval_post_run.ipynb`** (no LLM) — every name / number of the report against the
-   OCR text, the tables against `corp_income.json`, and the Instruction formulas recomputed (`src/eval/post_run.py`).
-   It also scores **coverage** = template items shown and correct / template items present in the dossier (target 95%,
-   `src/eval/coverage.py`).
+   Cells in order: imports → LLM settings → parameters → Config → `check_llm_setup` → imports → **Run**.
+   The summary shows each case as `OK` / `THIẾU TRÍCH XUẤT` / `LỖI`; the last cell shows one report.
+3. **Check** — ③ `eval_post_run.ipynb` with the same `OUTPUT_DIR` and `TESTCASE_IDS`: summary per case
+   (ĐẠT / LỆCH / CẢNH BÁO, coverage), then every row to look at.
+4. **Choose the classification model** (optional) — ④ `compare_classifiers.ipynb`.
 
 ---
 
 ## Outputs
 
-Written to `logs/<case_id>_<timestamp>/` (report: `final_response_<case_id>.pdf / .md`), plus `logs/batch_<timestamp>.json`:
+`logs/<case>_<yyyymmdd_hhmmss>/`:
 
 | File | Content |
 |---|---|
-| `final_response.md` / `.pdf` | The report (Appendix layout) |
-| `corp_income.xlsx` | Tóm tắt · 1–4 legal sheets · 5. Tài chính · **Mô hình HĐKD** · Kiểm tra · **Hồ sơ** (file, folder, matrix code, matrix agents, matrix validation checklist) |
-| `corp_income.json` | Checks, financials, CIC, groups, income estimate, business model, every extraction record |
-| `<pass>_extraction.json` | Each pass's JSON per document (incl. `business_model_extraction.json`) |
-| `document_classifications.json` | Type, folder, source and read method per document |
+| `final_response_<case>.pdf` / `.md` | The report |
+| `corp_income.json` | Checks with evidence, financials (`_source` = file of each number, `_derived` = computed by TT133), CIC, groups, income estimate, credit assessment, business model |
+| `corp_income.xlsx` | The same as tables, with a **"Nguồn"** column per value; sheet "Hồ sơ" = matrix checklist per file |
+| `<pass>_extraction.json` | What the LLM copied out of each document (`printed_unit` = unit printed on the BCTC) |
 | `ocr/<file>.txt` | The text read from each file — check here first when a value is wrong |
+| `eval_final_response_<case>.csv`, `coverage_final_response_<case>.csv` | Written by ③ |
+
+Also in `logs/`: `batch_<time>.json` (②), `phan_loai/<case>.csv` (①), `eval_<time>.csv` /
+`coverage_<time>.csv` (③), `so_sanh_phan_loai_<time>.csv` (④).
 
 ---
 
 ## Tests
 
 ```bash
-python -m unittest testing.test_prompts testing.test_config testing.test_document_classification \
-    testing.test_reading testing.test_corp_income_workflow testing.test_brd_1610 testing.test_brd_2710
+python -m unittest testing.test_rate_limit testing.test_display_2910 testing.test_display_1311 \
+    testing.test_site_visit_2910 testing.test_prompts testing.test_config testing.test_document_classification \
+    testing.test_reading testing.test_corp_income_workflow testing.test_brd_1610 testing.test_brd_2710 \
+    testing.test_sorting_3011 testing.test_eval_post_run_0112 testing.test_classifier_compare_0412
 ```
 
-`test_brd_2710` has one test per rule of the BRD / document matrix of 27/10/2026;
-`test_corp_income_workflow` runs the whole graph with fake extraction chains (no API key).
+No API key needed: `test_corp_income_workflow` runs the whole graph with fake LLM answers.
+
+---
+
+## Change log
+
+Newest first; each file lists what changed and which files to copy.
+
+| Date | File | Summary |
+|---|---|---|
+| 04/12 | [CHANGES-0412](docs/CHANGES-0412.md) | Sonnet 5.5: effort instead of temperature · Instruction consolidated · notebook ④ |
+| 02/12 | [CHANGES-0212](docs/CHANGES-0212.md) | Founding date: full date wins, year only → 01/01/year |
+| 01/12 | [CHANGES-0112](docs/CHANGES-0112.md) | Notebook ③ post-run eval + coverage score |
+| 30/11 | [CHANGES-3011](docs/CHANGES-3011.md) | Notebook ① document sorting |
+| 17/11 | [CHANGES-1711](docs/CHANGES-1711.md) | Bad / Good corp criteria (only MST mismatch → Bad) |
+| 13/11 | [CHANGES-1311](docs/CHANGES-1311.md) | 1b / 4a fixes, 3a two % columns, bank names |
+| 12/11 | [CHANGES-1211](docs/CHANGES-1211.md) | Instruction final, many cases per run |
+| 10/11 | [CHANGES-1011](docs/CHANGES-1011.md) | Excluded auditor, long-term debt rule, earnings quality, 429 pacing |
+| 05/11 | [CHANGES-0511](docs/CHANGES-0511.md) | Output template 05/11, TCB industry tables |
+| 29/10 · 27/10 · 16/10 | [BRD-2910](docs/CHANGES-BRD-2910.md) · [BRD-2710](docs/CHANGES-BRD-2710.md) · [BRD-1610](docs/CHANGES-BRD-1610.md) | BRD rounds and document matrix |
 
 ---
 
 ## Known limits and open points
 
-- **Bảng ngành TCB (PL1)**: the full main table is in `src/templates/bang-nganh-tcb.csv` — 4 segments
-  (SME, USME, MM, LC) × 110 industries; ROS / growth are read for the company's segment (by revenue
-  of the latest year). The second PL1 table (MSME / SME by B2B / B2C) is saved in
-  `bang-nganh-tcb-b2b-b2c.csv` but not used yet. When the industry is not identified, the projection
-  falls back to historical LNST and says so.
-- No web search (masothue, bocaodientu, dangkykinhdoanh): save the lookup page into
-  `ho_so_noi_bo`, or pass it as `EXTERNAL_DATA`.
-- Photo content (products, machines, people) is not analysed — only text OCR reads from a photo.
-- The matrix validation rules (đủ dấu, đủ trang, chữ ký…) are listed for the user to confirm in the
-  Excel "Hồ sơ" sheet; only the date rules (CIC ≤ 1 tháng) are checked in code.
+- **TT133 derivation scope** — TSNH / Nợ NH are derived whenever the TSNH line is not read, also on a
+  TT200 BCTC where the LLM missed line 100; the report does not flag derived values yet (only
+  `_derived` in the JSON, and a CẢNH BÁO in ③). Open: restrict to TT133 and flag on the report.
+- **No temperature on Sonnet 5.5** — LLM steps can vary slightly between runs; measure with ③.
+- **Eval (③)** — does not yet recompute the PAKD projection (5a) nor the ≥ 20% row selection of 3a;
+  bureau checked on bad / special-mention debt only. OCR misreads show as LỆCH — compare with `ocr/`.
+- **Photos** — only the text OCR reads from a photo is used, not the picture itself.
+- **No web lookup** (masothue, bocaodientu): save the lookup page into `ho_so_noi_bo`, or pass it as
+  `EXTERNAL_DATA`.
+- **Matrix validation** (đủ dấu, đủ trang, chữ ký…) is a checklist in the Excel "Hồ sơ" sheet; only
+  the date rule (CIC ≤ 31 days) is checked in code.
 - Customer files and outputs are git-ignored — keep them in a Volume.
