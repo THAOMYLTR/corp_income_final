@@ -11,7 +11,8 @@ Sonnet 5.5 **không nhận** `temperature` / `top_p` / `top_k` (trả lỗi 400)
 | Notebook chính — cell 2 | Khối D: `MODEL_*` = `analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau`, `LLM_EFFORT=medium`, `LLM_MAX_TOKENS=32000`, `LLM_TIMEOUT_SECONDS=300` (phần suy nghĩ tính vào token đầu ra và cần thêm thời gian). URL + token vẫn trong `.env`. | `local_underwriting_agents.ipynb` |
 | Notebook chính — cell Config | Bỏ `temperature`; effort theo vai trò: phân loại `low`; pháp lý cơ bản, cổ đông, BCTC, viết báo cáo `medium`; người đại diện, nợ thuế / tranh chấp `low`. | như trên |
 | `sort_documents.ipynb` | Cell 2 khối D như trên; phân loại `effort="low"`. | `sort_documents.ipynb` |
-| `.env.example` | `LLM_EFFORT`, `LLM_EFFORT_PARAM` và ghi chú. | `.env.example` |
+| `.env.example` | Mặc định là Sonnet 5.5 của ngân hàng (trước đây vẫn ghi gpt-4o / gpt-4o-mini từ bản đầu): `LLM_PROVIDER` để trống (tự chọn `databricks_invocations`), `MODEL_*` = `analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau`, `ANTHROPIC_API_BASE` + `DATABRICKS_API_TOKEN`, `LLM_EFFORT`, `LLM_EFFORT_PARAM`, `LLM_MAX_TOKENS=32000`, `LLM_TIMEOUT_SECONDS=300`. OpenAI / Anthropic / Databricks serving giữ làm khối thay thế. | `.env.example` |
+| Cell 2 (3 notebook) | Khối Sonnet 5.5 lên đầu, ghi "ĐANG DÙNG"; OpenAI / Databricks serving / Anthropic chuyển xuống mục "THAY THẾ — KHÔNG DÙNG". | `local_underwriting_agents.ipynb`, `sort_documents.ipynb`, `compare_classifiers.ipynb` |
 | Biến `LLM_SEND_TEMPERATURE` (bản Databricks) | Không cần nữa: code không gửi temperature trừ khi truyền vào. | — |
 
 Kiểm tra sau khi đổi: chạy cell `check_llm_setup(config)` — gọi thử mỗi model với đúng effort.
