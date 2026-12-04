@@ -64,15 +64,20 @@ def llm_provider() -> str:
     return provider
 
 
-def _effort_body(effort: str | None) -> dict[str, Any]:
-    """[04/12] The request-body fields for an effort level ({} when none is set)."""
+def _effort_body(effort: str | None, effort_param: str | None = None) -> dict[str, Any]:
+    """[04/12] The request-body fields for an effort level ({} when none is set).
+
+    ``effort_param`` (per call) wins over ``LLM_EFFORT_PARAM`` — two models with different
+    conventions can run side by side (e.g. Sonnet output_config, GLM reasoning_effort).
+    """
 
     level = (effort if effort is not None else os.getenv("LLM_EFFORT", "")).strip().lower()
     if not level:
         return {}
     if level not in EFFORTS:
         raise ValueError(f"effort={level!r}; expected one of {EFFORTS} (Sonnet 5.5: low / medium / high)")
-    param = os.getenv("LLM_EFFORT_PARAM", "output_config").strip().lower() or "output_config"
+    param = (effort_param if effort_param is not None else os.getenv("LLM_EFFORT_PARAM", "output_config"))
+    param = param.strip().lower() or "output_config"
     if param not in EFFORT_PARAMS:
         raise ValueError(f"LLM_EFFORT_PARAM={param!r}; expected one of {EFFORT_PARAMS}")
     return {"output_config": {"effort": level}} if param == "output_config" else {"reasoning_effort": level}
@@ -86,6 +91,7 @@ def build_llm(
     api_key: str | None = None,
     thinking_budget: int = 0,
     effort: str | None = None,
+    effort_param: str | None = None,
 ):
     """Build one chat client from environment variables.
 
@@ -124,7 +130,7 @@ def build_llm(
     }
     if temperature is not None:
         kwargs["temperature"] = 1.0 if thinking_budget and provider == "anthropic" else temperature
-    effort_body = _effort_body(effort)
+    effort_body = _effort_body(effort, effort_param)
     # [10/11] pacing / 429 retries: src/utils/rate_limit.call_llm (LLM_REQUESTS_PER_MINUTE)
 
     if provider == "anthropic":

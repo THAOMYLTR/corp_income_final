@@ -124,6 +124,11 @@ class Effort0412Test(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "LLM_EFFORT_PARAM"):
             self.build({**env, "LLM_EFFORT_PARAM": "thinking"}, "MODEL_PREMIUM", effort="low")
 
+    def test_effort_param_per_call_wins(self):
+        env = {**self.ENV, "LLM_EFFORT_PARAM": "output_config"}
+        llm = self.build(env, "MODEL_PREMIUM", effort="low", effort_param="reasoning_effort")
+        self.assertEqual(llm.kwargs["extra_body"], {"reasoning_effort": "low"})
+
     def test_temperature_still_sent_when_passed(self):
         self.assertEqual(self.build(self.ENV, "MODEL_PREMIUM", temperature=0.0).kwargs["temperature"], 0.0)
 

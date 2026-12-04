@@ -34,4 +34,12 @@ Các prompt gửi LLM cũng bỏ nhãn đợt ("[BRD 29/10]", "[Sửa …]", "[1
 `config/prompts/*.md`, `src/templates/corp-income-cell-specs.md`. `report_writer.md` viết lại gọn (15 → 10 quy tắc,
 bỏ quy tắc trùng với Instruction).
 
-Test: `testing/test_config.py` (`Effort0412Test`).
+## 3. So sánh model ở bước phân loại (độ chính xác + chi phí)
+
+| Mục | Nội dung | File |
+|---|---|---|
+| Notebook mới | `compare_classifiers.ipynb`: tạo file đáp án từ bảng phân loại của `sort_documents` (người kiểm tra sửa cột `ma_loai_dung`), cho từng model phân loại MỌI file bằng đúng prompt của pipeline `RUNS` lần, ra bảng tổng hợp + danh sách file phân sai, lưu `logs/so_sanh_phan_loai_<giờ>.csv` (và `_chi_tiet_`). | `compare_classifiers.ipynb` |
+| Chỉ số | Độ chính xác theo mã loại, theo ô upload, trên file mơ hồ (từ khóa không đủ chắc — chỉ những file này gọi LLM khi chạy thật), độ chính xác pipeline (từ khóa + model); độ ổn định giữa các lần; số lỗi; token vào / ra trung bình (token ra gồm phần suy nghĩ); thời gian; chi phí tổng, / 1.000 file nếu mọi file gọi LLM, / 1.000 file khi chạy thật. Giá / 1 triệu token do người dùng nhập. | `src/eval/classifier_compare.py` (mới) |
+| `build_llm` | Tham số `effort_param` cho từng lời gọi (vd Sonnet `output_config`, GLM `reasoning_effort` chạy cùng lúc). | `src/config.py` |
+
+Test: `testing/test_config.py` (`Effort0412Test`), `testing/test_classifier_compare_0412.py`.
