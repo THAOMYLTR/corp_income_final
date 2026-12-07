@@ -214,19 +214,31 @@ still saved. Databricks: [docs/DATABRICKS.md](docs/DATABRICKS.md).
 notebooks win over `.env`.
 
 ```env
-# Bank endpoint (Databricks) — LLM_PROVIDER is picked automatically (databricks_invocations)
-ANTHROPIC_API_BASE=https://<workspace>/serving-endpoints
+# Bank endpoint (Databricks): the code calls {DATABRICKS_SERVING_BASE}/{model}/invocations
+LLM_PROVIDER=databricks_invocations
+DATABRICKS_SERVING_BASE=https://<workspace>/serving-endpoints
 DATABRICKS_API_TOKEN=…
-MODEL_DOCUMENT=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau   # classification tie-break
-MODEL_ECONOMY=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau    # legal rep, tax / disputes
-MODEL_PREMIUM=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau    # legal, shareholders, BCTC, CIC, writer
-LLM_EFFORT=medium            # low | medium | high — default; the notebook sets it per role
-LLM_EFFORT_PARAM=output_config   # or reasoning_effort if the endpoint refuses output_config
-LLM_MAX_TOKENS=32000         # thinking counts toward the output tokens
+# Endpoint name — same for the three roles (classification tie-break; legal rep, tax;
+# legal, shareholders, BCTC, CIC, writer)
+MODEL_DOCUMENT=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau
+MODEL_ECONOMY=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau
+MODEL_PREMIUM=analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau
+# low | medium | high — default; the notebook sets it per role
+LLM_EFFORT=medium
+# or reasoning_effort if the endpoint refuses output_config
+LLM_EFFORT_PARAM=output_config
+# thinking counts toward the output tokens
+LLM_MAX_TOKENS=32000
 LLM_TIMEOUT_SECONDS=300
-LLM_REQUESTS_PER_MINUTE=0    # 0 = learn the limit from 429s
-OCR_CACHE_DIR=/Volumes/…/ocr_cache   # ① and ② then OCR each file only once
+# 0 = learn the limit from 429s
+LLM_REQUESTS_PER_MINUTE=0
+# ① and ② then OCR each file only once
+OCR_CACHE_DIR=/Volumes/…/ocr_cache
 ```
+
+`DATABRICKS_SERVING_BASE` is the Databricks URL of the serving endpoints. The team's older name for the
+same value, `ANTHROPIC_API_BASE`, is still read — it never meant the Anthropic API. In `.env` a comment
+must sit on its own line: `KEY=   # comment` turns the comment into the value.
 
 **Sonnet 5.5 and effort.** Claude Sonnet 5.5 rejects `temperature` / `top_p` / `top_k` (HTTP 400)
 and always thinks first. `build_llm` therefore sends **no temperature** unless a call passes one, and

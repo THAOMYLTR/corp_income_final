@@ -148,7 +148,7 @@ def classify_once(llm: Any, filename: str, content: str) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 def _content(path: str) -> str:
     try:
-        return extract_document_text_with_method(path, ocr_timeout_seconds=float(os.getenv("OCR_TIMEOUT_SECONDS", "120")))[0]
+        return extract_document_text_with_method(path, ocr_timeout_seconds=float(os.getenv("OCR_TIMEOUT_SECONDS") or "120"))[0]
     except Exception:  # noqa: BLE001
         return ""
 

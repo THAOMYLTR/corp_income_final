@@ -10,12 +10,15 @@ from that environment variable and raises at startup if it is unset.
     LLM_PROVIDER=databricks  a Databricks model serving endpoint (OpenAI format);
                              DATABRICKS_HOST, DATABRICKS_TOKEN. MODEL_* = endpoint name.
     LLM_PROVIDER=databricks_invocations
-                             the team's existing Databricks convention:
-                             {ANTHROPIC_API_BASE}/{model}/invocations, key from
-                             api_key=, OPENAI_API_KEY, DATABRICKS_API_TOKEN or
-                             DATABRICKS_TOKEN (a Databricks token, never sk-...).
+                             the bank's Claude endpoint on Databricks:
+                             {DATABRICKS_SERVING_BASE}/{model}/invocations, key from
+                             api_key=, DATABRICKS_API_TOKEN, DATABRICKS_TOKEN or
+                             OPENAI_API_KEY (a Databricks token, never sk-...).
+                             [07/12] DATABRICKS_SERVING_BASE is the clear name; the
+                             team's old name ANTHROPIC_API_BASE is still read (it
+                             never meant the Anthropic API — only a Databricks URL).
 
-LLM_PROVIDER unset → ``databricks_invocations`` when ANTHROPIC_API_BASE is set,
+LLM_PROVIDER unset → ``databricks_invocations`` when DATABRICKS_SERVING_BASE (or ANTHROPIC_API_BASE) is set,
 otherwise ``openai``. ``api_key=`` (as the team notebooks pass it) overrides the
 key from the environment; ``thinking_budget`` is used by Anthropic models only.
 
@@ -45,12 +48,19 @@ _KEY_ENV = {
     "openai": "OPENAI_API_KEY",
     "anthropic": "ANTHROPIC_API_KEY",
     "databricks": "DATABRICKS_TOKEN",
-    "databricks_invocations": "OPENAI_API_KEY",
+    "databricks_invocations": "DATABRICKS_API_TOKEN",
 }
 _URL_ENV = {
     "databricks": "DATABRICKS_HOST",
-    "databricks_invocations": "ANTHROPIC_API_BASE",
+    "databricks_invocations": "DATABRICKS_SERVING_BASE",
 }
+
+
+def serving_base() -> str:
+    """[07/12] Base URL of the bank's serving endpoints: DATABRICKS_SERVING_BASE, or the
+    team's old name ANTHROPIC_API_BASE (same value — a Databricks URL, not the Anthropic API)."""
+
+    return (os.getenv("DATABRICKS_SERVING_BASE") or os.getenv("ANTHROPIC_API_BASE") or "").strip()
 
 
 def llm_provider() -> str:
@@ -58,7 +68,7 @@ def llm_provider() -> str:
 
     provider = os.getenv("LLM_PROVIDER", "").strip().lower()
     if not provider:
-        provider = "databricks_invocations" if os.getenv("ANTHROPIC_API_BASE") else "openai"
+        provider = "databricks_invocations" if serving_base() else "openai"
     if provider not in PROVIDERS:
         raise ValueError(f"LLM_PROVIDER={provider!r}; expected one of {PROVIDERS}")
     return provider
@@ -109,12 +119,13 @@ def build_llm(
     provider = llm_provider()
     key = api_key or os.getenv(_KEY_ENV[provider], "")
     if not key and provider == "databricks_invocations":
-        # The team notebooks keep the Databricks token under these names.
-        key = os.getenv("DATABRICKS_API_TOKEN", "") or os.getenv("DATABRICKS_TOKEN", "")
+        # Older team notebooks keep the Databricks token under these names.
+        key = os.getenv("DATABRICKS_TOKEN", "") or os.getenv("OPENAI_API_KEY", "")
     missing = [] if key else [_KEY_ENV[provider]]
     url_env = _URL_ENV.get(provider)
-    if url_env and not os.getenv(url_env):
-        missing.append(url_env)
+    has_url = serving_base() if provider == "databricks_invocations" else os.getenv(url_env or "")
+    if url_env and not has_url:
+        missing.append(url_env + (" (or ANTHROPIC_API_BASE)" if provider == "databricks_invocations" else ""))
     if missing:
         raise ValueError(
             f"LLM_PROVIDER={provider} needs {', '.join(missing)} — set it in "
@@ -162,7 +173,7 @@ def build_llm(
             if "/chat/completions" in url:
                 request.url = httpx.URL(url.replace("/chat/completions", "/invocations"))
 
-        base = os.getenv("ANTHROPIC_API_BASE", "").rstrip("/")
+        base = serving_base().rstrip("/")
         if not base.startswith("http"):
             base = "https://" + base
         if thinking_budget:

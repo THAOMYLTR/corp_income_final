@@ -57,7 +57,7 @@ def classify_file(supervisor: Any, path: str) -> dict[str, Any]:
     name = Path(path).name
     try:
         content, read_method = extract_document_text_with_method(
-            path, ocr_timeout_seconds=float(os.getenv("OCR_TIMEOUT_SECONDS", "120")))
+            path, ocr_timeout_seconds=float(os.getenv("OCR_TIMEOUT_SECONDS") or "120"))
         note = ""
     except Exception as exc:  # noqa: BLE001 — an unreadable file still gets a row
         content, read_method, note = "", "", f"Không đọc được file: {type(exc).__name__}: {exc}"
