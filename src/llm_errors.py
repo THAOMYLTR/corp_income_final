@@ -16,7 +16,7 @@ _HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
     (("403", "permission_denied", "forbidden"),
      "Không có quyền gọi model/endpoint này (Databricks: quyền Can Query)."),
     (("404", "not_found", "does not exist", "model_not_found"),
-     "Sai tên model/endpoint hoặc sai base URL (DATABRICKS_SERVING_BASE / OPENAI_API_BASE)."),
+     "Sai tên model/endpoint hoặc sai base URL (OPENAI_API_BASE / ANTHROPIC_API_BASE)."),
     (("429", "insufficient_quota", "rate limit", "rate_limit"),
      "Hết quota/credit hoặc gọi quá nhanh: nạp tiền, hoặc đặt LLM_REQUESTS_PER_MINUTE."),
     (("certificate_verify_failed", "certificate verify failed", "ssl"),
@@ -30,7 +30,7 @@ _HINTS: tuple[tuple[tuple[str, ...], str], ...] = (
     (("connection refused",),
      "Có địa chỉ nhưng không có dịch vụ: sai cổng hoặc sai URL."),
     (("unsupported protocol", "request url is missing", "invalid url"),
-     "Base URL rỗng hoặc thiếu https:// (kiểm tra DATABRICKS_SERVING_BASE / OPENAI_API_BASE)."),
+     "Base URL rỗng hoặc thiếu https:// (kiểm tra OPENAI_API_BASE / ANTHROPIC_API_BASE)."),
 )
 
 

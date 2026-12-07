@@ -50,7 +50,7 @@ def _ocr_config() -> dict[str, object]:
     Vietnamese diacritics). Enable it (and its sub-steps) only for poor scans.
     """
     return {
-        "tesseract_cmd": os.getenv("TESSERACT_CMD") or DEFAULT_TESSERACT_CMD,  # [07/12] empty = default
+        "tesseract_cmd": os.getenv("TESSERACT_CMD", DEFAULT_TESSERACT_CMD),
         "dpi": int(os.getenv("OCR_DPI", "300")),
         "lang": os.getenv("OCR_LANG", "vie+eng"),
         "psm": os.getenv("OCR_PSM", "6"),

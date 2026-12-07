@@ -32,15 +32,12 @@ The run uses the bank's endpoint `analytics_ai.rmd_bau.claude-sonnet-5-5-rmd_bau
 `.env.example`):
 
 ```env
-DATABRICKS_SERVING_BASE=https://<workspace>.cloud.databricks.com/serving-endpoints
-DATABRICKS_API_TOKEN=<token>
+ANTHROPIC_API_BASE=https://<workspace>.cloud.databricks.com/serving-endpoints
+DATABRICKS_API_TOKEN=<token>          # or dbutils.secrets.get(...) in cell 2
 ```
 
-The code calls `{DATABRICKS_SERVING_BASE}/{endpoint name}/invocations`. The URL and token can also be
-set in cell 2 (steps 1 and 2 of the "ĐANG DÙNG" block: workspace URL from `spark.conf`, token from
-`dbutils.secrets`); cell 2 prints the full URL it will call and whether a token is set. The team's
-older name `ANTHROPIC_API_BASE` is still read — same value, a Databricks URL, not the Anthropic API.
-Cell 2 sets `LLM_PROVIDER=databricks_invocations`, the model names, `LLM_EFFORT=medium`,
+`LLM_PROVIDER` stays empty: it becomes `databricks_invocations` by itself because
+`ANTHROPIC_API_BASE` is set. Cell 2 ("ĐANG DÙNG" block) sets the model names, `LLM_EFFORT=medium`,
 `LLM_MAX_TOKENS=32000`, `LLM_TIMEOUT_SECONDS=300`; values set there win over `.env`.
 
 **Sonnet 5.5 takes no temperature** (HTTP 400) and always thinks before answering. The code sends

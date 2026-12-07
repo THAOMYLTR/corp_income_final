@@ -47,7 +47,7 @@ class BuildLlmTest(unittest.TestCase):
     def test_missing_key_is_named_per_provider(self):
         for provider, needed in (("openai", "OPENAI_API_KEY"), ("anthropic", "ANTHROPIC_API_KEY"),
                                  ("databricks", "DATABRICKS_HOST"),
-                                 ("databricks_invocations", "DATABRICKS_SERVING_BASE")):
+                                 ("databricks_invocations", "ANTHROPIC_API_BASE")):
             with self.subTest(provider=provider):
                 with self.assertRaisesRegex(ValueError, needed):
                     self.build({"MODEL_ECONOMY": "m", "LLM_PROVIDER": provider}, "MODEL_ECONOMY")
@@ -76,23 +76,6 @@ class BuildLlmTest(unittest.TestCase):
                          "https://x.cloud.databricks.com/serving-endpoints/claude-endpoint")
         self.assertIn("http_client", llm.kwargs)
         self.assertEqual(llm.kwargs["model_kwargs"]["thinking"]["budget_tokens"], 2000)
-
-    def test_clear_name_serving_base_0712(self):
-        env = {"MODEL_PREMIUM": "ep", "DATABRICKS_SERVING_BASE": "https://x/serving-endpoints",
-               "DATABRICKS_API_TOKEN": "dapi-abc"}
-        with mock.patch.dict(os.environ, env, clear=True):
-            self.assertEqual(llm_provider(), "databricks_invocations")
-        self.assertEqual(self.build(env, "MODEL_PREMIUM").kwargs["base_url"], "https://x/serving-endpoints/ep")
-
-    def test_databricks_token_wins_over_a_stale_openai_key_0712(self):
-        env = {"MODEL_PREMIUM": "ep", "DATABRICKS_SERVING_BASE": "https://x/serving-endpoints",
-               "DATABRICKS_API_TOKEN": "dapi-abc", "OPENAI_API_KEY": "sk-old"}
-        self.assertEqual(self.build(env, "MODEL_PREMIUM").kwargs["api_key"], "dapi-abc")
-
-    def test_missing_token_names_the_databricks_variable_0712(self):
-        with self.assertRaisesRegex(ValueError, "DATABRICKS_API_TOKEN"):
-            self.build({"MODEL_PREMIUM": "ep", "DATABRICKS_SERVING_BASE": "https://x/serving-endpoints"},
-                       "MODEL_PREMIUM")
 
     def test_team_convention_accepts_the_databricks_token_variable(self):
         env = {"MODEL_PREMIUM": "ep", "ANTHROPIC_API_BASE": "https://x/serving-endpoints",

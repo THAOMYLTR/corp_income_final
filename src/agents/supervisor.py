@@ -659,7 +659,7 @@ class Supervisor:
             steps.append(f"Extracting document content: {filename}")
             content, read_method = extract_document_text_with_method(
                 file_path,
-                ocr_timeout_seconds=float(os.getenv("OCR_TIMEOUT_SECONDS") or "120"),
+                ocr_timeout_seconds=float(os.getenv("OCR_TIMEOUT_SECONDS", "120")),
             )
             extraction_status = "success"
             extraction_error = ""
