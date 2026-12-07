@@ -16,3 +16,4 @@ Test: `testing/test_founding_0812.py`.
 | Lỗi | Sửa | File |
 |---|---|---|
 | Case dừng ở bước kiểm tra hồ sơ ("Cần bổ sung thêm tài liệu" — vd không có tài liệu pháp lý nào) vẫn hiện `OK` (nhóm DN trống) | Trạng thái `THIẾU HỒ SƠ` khi không có kết quả thẩm định | `src/utils/batch.py` · test `testing/test_batch_status_0812.py` |
+| Thư mục case không có / không có file (CASES_DIR sai, chưa chạy sort_documents) → notebook chính vẫn chạy, báo "không có tài liệu pháp lý", trạng thái OK, `files: 0` | Dừng case đó với `LỖI: Thư mục case không có hoặc không có file: <đường dẫn> — kiểm tra CASES_DIR…` | `src/utils/batch.py` |

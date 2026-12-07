@@ -109,6 +109,10 @@ def run_cases(supervisor: Any, case_ids: list[str], samples_dir: Path, output_di
         try:
             settings = {**shared, **(per_case or {}).get(case_id, {})}
             inputs = settings.pop("input_paths", None) or [str(Path(samples_dir) / case_id)]
+            for folder in map(Path, inputs):       # [08/12] a missing / empty case folder used to look like "no legal document"
+                if not folder.exists() or (folder.is_dir() and not any(p.is_file() for p in folder.rglob("*"))):
+                    raise FileNotFoundError(f"Thư mục case không có hoặc không có file: {folder} — kiểm tra CASES_DIR "
+                                            f"và đã chạy sort_documents chưa")
             result = supervisor.process(inputs, **settings)
             run_dir = save_run(result, Path(output_dir) / f"{case_id}_{datetime.now():%Y%m%d_%H%M%S}", case_id)
             group = ((result.get("corp_income") or {}).get("corp_group") or {}).get("group", "")
@@ -126,5 +130,6 @@ def run_cases(supervisor: Any, case_ids: list[str], samples_dir: Path, output_di
         row["minutes"] = round((time.time() - started) / 60, 1)
         print(f"    → {row['status']} ({row['minutes']} phút)")
         summary.append(row)
+    Path(output_dir).mkdir(parents=True, exist_ok=True)
     _write_json(Path(output_dir) / f"batch_{datetime.now():%Y%m%d_%H%M%S}.json", summary)
     return summary
