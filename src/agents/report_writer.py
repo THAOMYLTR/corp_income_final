@@ -143,7 +143,8 @@ def describe_fields(template: str, names: list[str]) -> str:
     and [BRD 16/10] its writing frame from corp-income-cell-specs.md ("cau_truc")."""
 
     specs = load_cell_specs()
-    lines = template.splitlines()
+    # Notes to the template author (<!-- ... -->) are not template lines.
+    lines = re.sub(r"<!--.*?-->", "", template, flags=re.S).splitlines()
     out = []
     for name in names:
         where = next((line.strip() for line in lines if "{{" + name + "}}" in line), "")
