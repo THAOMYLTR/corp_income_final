@@ -113,7 +113,10 @@ def run_cases(supervisor: Any, case_ids: list[str], samples_dir: Path, output_di
             run_dir = save_run(result, Path(output_dir) / f"{case_id}_{datetime.now():%Y%m%d_%H%M%S}", case_id)
             group = ((result.get("corp_income") or {}).get("corp_group") or {}).get("group", "")
             failed = failed_extractions(result)
-            row.update({"status": "OK" if not failed else "THIẾU TRÍCH XUẤT",
+            # [08/12] stopped before extraction (evidence gap: no legal document…) → no corp_income
+            status = ("THIẾU HỒ SƠ" if not result.get("corp_income")
+                      else "THIẾU TRÍCH XUẤT" if failed else "OK")
+            row.update({"status": status,
                         "files": len(result.get("document_classifications") or []),
                         "extraction_errors": len(failed), "failed": "; ".join(failed),
                         "corp_group": group, "output": str(run_dir)})

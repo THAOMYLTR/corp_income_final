@@ -10,3 +10,9 @@ ngày sớm nhất các hồ sơ; < 12 tháng → Bad corp) **không đổi** �
 
 Test: `testing/test_founding_0812.py`.
 Đổi prompt → chạy lại case để LLM trích xuất lại (OCR có cache, không OCR lại).
+
+## Trạng thái case dừng vì thiếu hồ sơ
+
+| Lỗi | Sửa | File |
+|---|---|---|
+| Case dừng ở bước kiểm tra hồ sơ ("Cần bổ sung thêm tài liệu" — vd không có tài liệu pháp lý nào) vẫn hiện `OK` (nhóm DN trống) | Trạng thái `THIẾU HỒ SƠ` khi không có kết quả thẩm định | `src/utils/batch.py` · test `testing/test_batch_status_0812.py` |
