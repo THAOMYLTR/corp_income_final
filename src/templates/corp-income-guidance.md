@@ -97,7 +97,7 @@ description: >-
 
 **Địa chỉ** [LLM] — Trụ sở chính, Nhà xưởng, Kho hàng:
 - Ưu tiên báo cáo thực địa; BẮT BUỘC có ít nhất 1 trong 3 địa chỉ (không có → cảnh báo). TSC không có trong báo cáo thực địa thì dùng địa chỉ TSC trên ĐKKD ("dia_chi_tsc_tren_dkkd").
-- Mỗi địa chỉ ghi thêm: đi thuê hay thuộc sở hữu của thành viên góp vốn / của doanh nghiệp (đọc hợp đồng thuê, GCN QSDĐ nếu có; không có → "chưa xác định").
+- Mỗi địa chỉ ghi thêm: đi thuê hay thuộc sở hữu của thành viên góp vốn / của doanh nghiệp (đọc hợp đồng thuê, GCN QSDĐ nếu có; không có → "chưa xác định đi thuê hay sở hữu").
 - Nhà xưởng / kho hàng không có trong hồ sơ thì ghi "—" (dòng tự ẩn).
 
 **Mô hình hoạt động kinh doanh** [code vẽ sơ đồ]

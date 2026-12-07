@@ -30,3 +30,9 @@ Báo cáo thực địa mẫu MB không có ô "Loại hình" (chỉ Sản phẩ
 | Ô Sản phẩm / dịch vụ | LLM ghi đúng `loai_hinh_kinh_doanh.ten` code đã chọn. | `src/templates/corp-income-cell-specs.md`, Instruction mục 2 |
 
 Test: `testing/test_business_type_0812.py`.
+
+## Địa chỉ — ghi rõ "(chưa xác định đi thuê hay sở hữu)"
+
+Không có hợp đồng thuê / GCN QSDĐ cho một địa chỉ → trước ghi tắt "(chưa xác định)" sau địa chỉ, dễ hiểu nhầm là địa chỉ
+chưa xác định. Nay ghi "(chưa xác định đi thuê hay sở hữu)". File: `src/templates/corp-income-cell-specs.md` (ô Trụ sở chính,
+Nhà xưởng, Kho hàng), Instruction mục 2 (Địa chỉ).

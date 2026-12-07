@@ -25,17 +25,17 @@ Diễn giải chi tiết: <sản phẩm / dịch vụ chính, quy mô — dướ
   báo cáo thực địa không có thông tin thì ghi "—".
 
 ## TruSoChinh
-Địa chỉ trụ sở chính + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định)".
+Địa chỉ trụ sở chính + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định đi thuê hay sở hữu)".
 - Ưu tiên địa chỉ trong báo cáo khảo sát thực địa; không có thì dùng "dia_chi_tsc_tren_dkkd".
-- Đi thuê hay sở hữu: đọc hợp đồng thuê, GCN QSDĐ nếu có; không có tài liệu thì ghi "chưa xác định".
+- Đi thuê hay sở hữu: đọc hợp đồng thuê, GCN QSDĐ nếu có; không có tài liệu thì ghi "(chưa xác định đi thuê hay sở hữu)" — KHÔNG ghi tắt "(chưa xác định)" vì dễ hiểu nhầm là địa chỉ chưa xác định.
 - Không ghi cảnh báo trong ô này (cảnh báo địa chỉ thuộc ô NhanXetHDKD). Không có địa chỉ nào: "Chưa có thông tin trong hồ sơ".
 
 ## NhaXuong
-Địa chỉ nhà xưởng + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định)",
+Địa chỉ nhà xưởng + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định đi thuê hay sở hữu)",
 ưu tiên báo cáo khảo sát thực địa. Hồ sơ không có nhà xưởng thì ghi đúng "—" (hệ thống tự ẩn dòng).
 
 ## KhoHang
-Địa chỉ kho hàng + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định)",
+Địa chỉ kho hàng + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định đi thuê hay sở hữu)",
 ưu tiên báo cáo khảo sát thực địa. Hồ sơ không có kho hàng thì ghi đúng "—" (hệ thống tự ẩn dòng).
 
 ## NhanXetHDKD
