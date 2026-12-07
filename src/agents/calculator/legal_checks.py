@@ -114,6 +114,7 @@ def parse_date(value: Any, end_of_period: bool = False) -> date | None:
     if not text:
         return None
     text = re.sub(r"\s+", "", text)
+    text = _date_core(text)                            # [08/12] date written in words / with extra text
     try:
         match = re.fullmatch(r"(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})", text)
         if match:
@@ -135,6 +136,31 @@ def parse_date(value: Any, end_of_period: bool = False) -> date | None:
     except ValueError:
         return None
     return None
+
+
+def _date_core(text: str) -> str:
+    """[08/12] The date inside a value the LLM did not reduce to dd/mm/yyyy (whitespace already removed).
+
+    GCN ĐKDN prints "ngày 26 tháng 12 năm 2015"; a value like "26/12/2015 (lần đầu)" or an ISO
+    timestamp used to be unreadable, so the ĐKKD date was dropped and another document's year won.
+    A value already in a plain format is returned unchanged. Two-digit years stay unreadable.
+    """
+
+    if re.fullmatch(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4}|\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[/.\-]\d{4}|\d{4}", text):
+        return text
+    low = text.lower()
+    for pattern, build in (
+        (r"(?:ngày)?(?<!\d)(\d{1,2})tháng(\d{1,2})năm(\d{4})", lambda m: f"{m[1]}/{m[2]}/{m[3]}"),
+        (r"(\d{4})-(\d{1,2})-(\d{1,2})(?:t|$)", lambda m: f"{m[1]}-{m[2]}-{m[3]}"),
+        (r"(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})(?!\d)", lambda m: f"{m[1]}/{m[2]}/{m[3]}"),
+        (r"tháng(\d{1,2})năm(\d{4})", lambda m: f"{m[1]}/{m[2]}"),
+        (r"(?<!\d)(\d{1,2})[/.\-](\d{4})(?!\d)", lambda m: f"{m[1]}/{m[2]}"),
+        (r"năm(\d{4})(?!\d)", lambda m: m[1]),
+    ):
+        match = re.search(pattern, low)
+        if match:
+            return build(match)
+    return text
 
 
 def within_lookback(value: Any, as_of: date) -> bool:
@@ -165,7 +191,7 @@ def _dates_conflict(values: Iterable[Any]) -> bool:
                 full.add(normalize_text(text))      # unreadable: compared as written, as before
             continue
         years.add(when.year)
-        if re.search(r"\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{4}[/.-]\d{1,2}[/.-]\d{1,2}", text):
+        if re.search(r"\d{1,2}[/.-]\d{1,2}[/.-]\d{4}|\d{4}[/.-]\d{1,2}[/.-]\d{1,2}|\d{1,2}\s*tháng\s*\d{1,2}\s*năm", text.lower()):
             full.add(when.isoformat())
     return len(years) > 1 or len(full) > 1
 

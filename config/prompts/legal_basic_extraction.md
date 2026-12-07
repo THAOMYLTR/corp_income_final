@@ -22,6 +22,11 @@ QUY TẮC BẮT BUỘC:
   vào "extraction_notes".
 
 QUY TẮC RIÊNG:
+- "establishment_date": ngày ĐĂNG KÝ LẦN ĐẦU / ngày thành lập — trên GCN ĐKDN là dòng "Đăng ký lần đầu,
+  ngày …" (GCN ĐKKD cũ: "đăng ký / cấp lần đầu ngày …"). Đổi sang "dd/mm/yyyy" (vd "ngày 26 tháng 12 năm
+  2015" → "26/12/2015"); văn bản chỉ ghi năm thành lập thì "yyyy". KHÔNG lấy: ngày "Đăng ký thay đổi lần
+  thứ N" (ghi vào "latest_change_date"), ngày ký / sửa đổi điều lệ, ngày cấp bản sao / chứng thực, ngày
+  in, ngày tra cứu, ngày khảo sát.
 - "operating_status": chỉ điền khi văn bản NÊU RÕ tình trạng (thường là bản tra
   cứu cơ quan thuế/Cổng ĐKDN): "dang_hoat_dong" | "tam_ngung" | "ngung_hoat_dong"
   | "giai_the" | "pha_san" | "khac". GCN ĐKDN không ghi tình trạng thì để ''.
