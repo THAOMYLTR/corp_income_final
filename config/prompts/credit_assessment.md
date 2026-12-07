@@ -30,6 +30,9 @@ QUY TẮC:
 - Không tự tính số mới; không tự phân nhóm lại (dùng "phan_nhom_doanh_nghiep").
 - "anh_huong_theo_muc": với từng mục, MỘT câu "so-what" — điều này làm quyết định tín dụng
   mạnh lên hay yếu đi, và vì sao.
+- Quy tắc GUIDANCE ghi "[chỉ tham khảo — không hiển thị]" (khoản mục tài sản bất thường; DTT lệch
+  sao kê / phần mềm bán hàng): hệ thống không kiểm tra — KHÔNG nêu các kiểm tra này trong rủi ro, điểm mạnh, điều kiện
+  hay câu hỏi (yêu cầu bổ sung sao kê để xác nhận dòng tiền vẫn được).
 - Viết tiếng Việt, ngắn, sắc, văn phong tờ trình phê duyệt.
 
 ĐẦU RA: CHỈ JSON sau, không thêm chữ:

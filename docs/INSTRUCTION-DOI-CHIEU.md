@@ -49,11 +49,15 @@ Test `testing/test_guidance_0712.py` giữ các mục bắt buộc không bị m
 | Khung chung mỗi ô nhận xét: Kết luận / Căn cứ / Cảnh báo / Ảnh hưởng tới quyết định | Mỗi ô LLM có khung riêng; không thêm "Ảnh hưởng tới quyết định" | 12/11 (nhận xét mục 1, 3, 4 do code viết từ 29/10) |
 | Ví dụ ĐẠT có "<tên file BCTC>", "(<tên file VAT>)" | Ví dụ không ghi tên file | BRD 29/10 |
 
-### Cần bạn xác nhận
+### Đã quyết định (07/12)
 
-| Bản 17/11 | Hiện tại | Ghi chú |
+| Bản 17/11 | Quyết định | Hiện tại |
 |---|---|---|
-| Khung ô kết luận có "**Rủi ro còn lại & biện pháp giảm thiểu**" và "Hồ sơ cần bổ sung / **câu hỏi cho ĐVKD**" | Khung ô Đề xuất (cell-specs) không có hai phần này từ 12/11 | Bản 17/11 tự mâu thuẫn với khung LLM đang chạy. Bản 07/12 theo khung đang chạy. Muốn giữ → thêm lại vào cả Instruction và `corp-income-cell-specs.md`. |
-| "Khoản mục tài sản bất thường" (cảnh báo mục 3) | Đã giữ lại trong Instruction | Code có hàm `structure_remarks` (khoản mục > 50% tổng TS; thương mại TSDH > 50%; sản xuất không có TSDH; dịch vụ HTK > 30%) nhưng không được gọi → báo cáo chưa có dòng này. Muốn có → nối lại hàm vào nhận xét 3a. |
-| "DTT khác biệt lớn so với … sao kê / phần mềm bán hàng" | Đã giữ lại | Code chỉ so với tờ khai VAT (lệch > 20%); chưa so sao kê / phần mềm bán hàng. |
-| "Loại trừ doanh thu với nhóm mua đi bán lại (nếu có)" | Đã giữ lại | Code chưa tự loại trừ; LLM nêu trong Lý do / Điều kiện của Đề xuất. |
+| Khung ô kết luận có "Rủi ro còn lại & biện pháp giảm thiểu" và "câu hỏi cho ĐVKD" | **Không thêm lại** | Khung ô Đề xuất: Đề xuất / Lý do / Điều kiện / Hồ sơ cần bổ sung |
+| "Khoản mục tài sản bất thường" (cảnh báo mục 3) | **Giữ trong Instruction, không hiển thị trên báo cáo; không nối lại hàm** `structure_remarks` | Instruction ghi "[chỉ tham khảo — không hiển thị]" |
+| "DTT khác biệt lớn so với sao kê / phần mềm bán hàng" | **Giữ trong Instruction, không hiển thị; không làm phần so sánh** | Tách thành dòng riêng "[chỉ tham khảo — không hiển thị]"; dòng so với tờ khai VAT (> 20%) vẫn hiển thị |
+| "Loại trừ doanh thu với nhóm mua đi bán lại (nếu có)" | Giữ | Code chưa tự loại trừ; LLM nêu trong Lý do / Điều kiện của Đề xuất |
+
+Quy tắc "[chỉ tham khảo — không hiển thị]": code không tính, không có trong template; prompt
+`report_writer.md` (quy tắc 11) và `credit_assessment.md` cấm LLM viết các kiểm tra này vào bất kỳ ô nào
+hoặc dùng làm rủi ro / lý do / điều kiện.

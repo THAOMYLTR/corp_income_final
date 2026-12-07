@@ -64,5 +64,32 @@ class Guidance0712Test(unittest.TestCase):
         self.assertNotIn("Ảnh hưởng tới quyết định", text)
 
 
+class ReferenceOnly0712Test(unittest.TestCase):
+    """Two rules stay in the Instruction but never reach the report."""
+
+    MARK = "[chỉ tham khảo — không hiển thị]"
+
+    def test_both_rules_are_marked(self):
+        text = GUIDANCE.read_text(encoding="utf-8")
+        self.assertIn("Khoản mục tài sản bất thường. " + self.MARK, text)
+        self.assertIn("so với sao kê / phần mềm bán hàng cùng kỳ. " + self.MARK, text)
+        self.assertIn("so với tờ khai VAT cùng kỳ (lệch > 20%", text)  # this one still shows
+
+    def test_prompts_forbid_them(self):
+        root = GUIDANCE.parents[2] / "config" / "prompts"
+        for name in ("report_writer.md", "credit_assessment.md"):
+            self.assertIn(self.MARK, (root / name).read_text(encoding="utf-8"), name)
+
+    def test_template_and_report_code_do_not_show_them(self):
+        root = GUIDANCE.parents[2]
+        template = (root / "src" / "templates" / "corp-income-structure.md").read_text(encoding="utf-8")
+        code = (root / "src" / "utils" / "report" / "appendix_context.py").read_text(encoding="utf-8")
+        for text in (template, code):
+            self.assertNotIn("tài sản bất thường", text)
+            self.assertNotIn("phần mềm bán hàng", text)
+        self.assertNotIn('"sao kê"', code)
+        self.assertNotIn("structure_remarks(", code)
+
+
 if __name__ == "__main__":
     unittest.main()

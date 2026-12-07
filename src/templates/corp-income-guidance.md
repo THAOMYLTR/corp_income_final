@@ -13,6 +13,7 @@ description: >-
 
 **Phân công code / LLM**
 - Các quy tắc có số liệu / ngưỡng / phân nhóm được thực hiện bằng code (ghi "[code]") — kết quả nằm trong "gia_tri_da_dien", "tai_chinh", "tin_dung_cic", "phan_nhom_doanh_nghiep", "thu_nhap_ghi_nhan". LLM KHÔNG tính lại, KHÔNG phân nhóm lại và KHÔNG được viết mâu thuẫn với các kết quả này.
+- Quy tắc ghi "[chỉ tham khảo — không hiển thị]" là tiêu chí đánh giá để người thẩm định tham khảo: hệ thống không kiểm tra và KHÔNG đưa lên báo cáo. LLM không nhắc tới các quy tắc này ở bất kỳ ô nào (Cảnh báo HĐKD, Đề xuất) và không dùng làm lý do / rủi ro / điều kiện.
 - LLM ("[LLM]") chỉ viết 6 ô: Sản phẩm / dịch vụ, Trụ sở chính, Nhà xưởng, Kho hàng, Cảnh báo HĐKD (mục 2) và Đề xuất (mục 7); và đưa ra nhận định tín dụng tổng thể trước khi viết. Nhận xét mục 3 và mục 4 nằm trong bảng, do code viết.
 
 **Bố cục báo cáo (Phụ lục 01)**
@@ -148,7 +149,7 @@ description: >-
   - Doanh thu suy giảm trên 20%.
   - Lợi nhuận sau thuế/ doanh thu thuần nhỏ hơn 0% hoặc ROS nhỏ hơn 0%.
   - Hệ số thanh toán hiện hành nhỏ hơn 1.
-  - Khoản mục tài sản bất thường.
+  - Khoản mục tài sản bất thường. [chỉ tham khảo — không hiển thị]
   - BCTC không nhất quán.
 
 **Nguồn và nguyên tắc lấy số**
@@ -160,7 +161,8 @@ description: >-
 
 **Cảnh báo dấu hiệu bất thường BCTC**
 - Công ty kiểm toán thuộc danh sách loại trừ; Tổng TS ≠ Tổng NV; số liệu cuối kỳ năm trước ≠ đầu kỳ năm sau; chênh lệch LN chưa phân phối giữa hai kỳ > LNST trong kỳ.
-- DTT trên BCTC khác biệt lớn so với tờ khai VAT / sao kê / phần mềm bán hàng cùng kỳ (tờ khai VAT: lệch > 20% với năm có đủ 12 tháng tờ khai).
+- DTT trên BCTC khác biệt lớn so với tờ khai VAT cùng kỳ (lệch > 20% với năm có đủ 12 tháng tờ khai).
+- DTT trên BCTC khác biệt lớn so với sao kê / phần mềm bán hàng cùng kỳ. [chỉ tham khảo — không hiển thị]
 - Chi phí lãi vay / dư nợ BQ 12 tháng trên CIC ngoài khoảng 6% – 14%/năm.
 - Thuế TNDN / LNTT ≠ 20% (± 2 điểm %, trừ ngành / địa bàn ưu đãi).
 - DTT − giá vốn ≠ LN gộp; biến động doanh thu ngoài khoảng −80% … +200% → nghi đọc sai số liệu / kỳ báo cáo, kiểm tra lại BCTC.

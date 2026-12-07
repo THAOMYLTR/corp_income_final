@@ -47,6 +47,8 @@ QUY TẮC BẮT BUỘC:
    "đáng kể") và lặp lại nguyên văn giá trị đã có trong bảng.
 10. "ban_nhap_code" (nếu có): bản nháp hệ thống viết cho một số ô. Viết lại theo "cau_truc", GIỮ NGUYÊN
    mọi con số, tỷ lệ, ngày, tên và cảnh báo trong bản nháp; không thêm sự kiện ngoài bản nháp và hồ sơ.
+11. Quy tắc GUIDANCE ghi "[chỉ tham khảo — không hiển thị]" (khoản mục tài sản bất thường; DTT lệch
+    sao kê / phần mềm bán hàng): KHÔNG viết các kiểm tra này vào bất kỳ ô nào, không dùng làm lý do / điều kiện.
 
 ĐẦU RA: CHỈ một đối tượng JSON, khóa là ĐÚNG tên các ô được yêu cầu, giá trị là
 chuỗi. Không thêm khóa khác, không thêm chữ ngoài JSON.

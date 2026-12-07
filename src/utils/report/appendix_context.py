@@ -548,7 +548,7 @@ def build_appendix_context(result: dict[str, Any], records: list[dict[str, Any]]
         ["LN sau thuế / DTT", _ratio_text("ros", r2.get("ros")), _ratio_text("ros", r1.get("ros")), ""],
     ]
     # [Template 05/11] Nhận xét 3b, đúng thứ tự: đánh giá bắt buộc (VAT, phân khúc, chất lượng LN,
-    # ROS so với ngành) → cảnh báo (DTT ≠ VAT/sao kê, lãi vay ≠ dư nợ CIC × 6–14%, thuế ≠ 20%,
+    # ROS so với ngành) → cảnh báo (DTT ≠ VAT, lãi vay ≠ dư nợ CIC × 6–14%, thuế ≠ 20%,
     # lỗi đọc số) → trạng thái (lãi vay / LN gộp > 50%). Không có thì không ghi.
     vat = financials.get("vat") or {}
     remarks = [vat["text"]] if vat.get("text") else []
@@ -559,7 +559,7 @@ def build_appendix_context(result: dict[str, Any], records: list[dict[str, Any]]
     remarks += [x for x in (fm.earnings_quality_remark(financials),
                             fm.ros_vs_industry_remark(financials, (industry or {}).get("ros"))) if x]
     remarks += [f"⚠ {w}" for w in financials["pl_warnings"]
-                if any(k in w for k in ("tờ khai VAT cùng kỳ", "sao kê", "Thuế TNDN", "nghi đọc sai số liệu"))]
+                if any(k in w for k in ("tờ khai VAT cùng kỳ", "Thuế TNDN", "nghi đọc sai số liệu"))]
     interest = fm.interest_vs_cic(financials, cic.get("avg_balance_12m"))
     if interest:
         remarks.append(f"⚠ {interest}")
