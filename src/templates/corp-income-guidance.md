@@ -91,7 +91,7 @@ description: >-
   - (Các cảnh báo về MST, trạng thái hoạt động, thay đổi trong 12 tháng, thông tin nội bộ, tên / TSC / NĐDPL / năm thành lập đã hiển thị ở Cảnh báo pháp lý mục 1 — không lặp lại ở Cảnh báo HĐKD.)
 
 **Sản phẩm / dịch vụ** [LLM] — viết đúng 3 dòng:
-- "Loại hình: sản xuất / thương mại / dịch vụ" — ưu tiên báo cáo khảo sát thực địa (ĐVKD phỏng vấn KH). Đa loại hình: nêu loại hình có tỷ trọng lớn nhất và giá trị. Không có thông tin: ghi "Đề nghị người dùng đánh giá bổ sung".
+- "Loại hình: sản xuất / thương mại / dịch vụ" — ưu tiên báo cáo khảo sát thực địa (ĐVKD phỏng vấn KH). Báo cáo thực địa không ghi loại hình → lấy theo ngành trong bảng ngành TCB (ngành sản xuất / thương mại / dịch vụ / xây lắp) [code]. Đa loại hình: nêu loại hình có tỷ trọng lớn nhất và giá trị. Không xác định được: ghi "Đề nghị người dùng đánh giá bổ sung".
 - "Tên ngành: …" theo bảng ngành TCB ("nganh_tcb"); chưa xác định thì ghi tên ngành như hồ sơ và ghi chú "chưa đối chiếu bảng ngành TCB".
 - "Diễn giải chi tiết: …" nếu báo cáo thực địa có thông tin; không có → "—".
 

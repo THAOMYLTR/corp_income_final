@@ -17,8 +17,9 @@ KetLuanNguonThuDoanhNghiep (5b). Mọi ô khác do code điền.
 Loại hình: <sản xuất / thương mại / dịch vụ>
 Tên ngành: <tên theo "nganh_tcb">
 Diễn giải chi tiết: <sản phẩm / dịch vụ chính, quy mô — dưới 25 từ>
-- Loại hình: ưu tiên báo cáo khảo sát thực địa (ĐVKD phỏng vấn KH), rồi "loai_hinh_kinh_doanh". Đa loại hình: ghi loại
-  hình có tỷ trọng lớn nhất kèm tỷ trọng / giá trị. Không có thông tin: ghi "Đề nghị người dùng đánh giá bổ sung".
+- Loại hình: ghi đúng "loai_hinh_kinh_doanh.ten" (code đã chọn: báo cáo khảo sát thực địa trước; báo cáo thực địa không ghi
+  thì theo bảng ngành TCB). Đa loại hình: ghi loại hình có tỷ trọng lớn nhất kèm tỷ trọng / giá trị. "ten" trống:
+  ghi "Đề nghị người dùng đánh giá bổ sung".
 - Tên ngành: dùng đúng tên trong "nganh_tcb". Chưa có "nganh_tcb": ghi tên ngành như hồ sơ + "(chưa đối chiếu bảng ngành TCB)".
 - Diễn giải chi tiết: có "san_pham_dich_vu_bao_cao_thuc_dia" thì bắt đầu ĐÚNG bằng câu đó (báo cáo thực địa được ưu tiên);
   báo cáo thực địa không có thông tin thì ghi "—".

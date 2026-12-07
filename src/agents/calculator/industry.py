@@ -94,6 +94,35 @@ def prompt_list() -> str:
     return "\n".join(lines) or "(chưa có bảng ngành TCB)"
 
 
+# [08/12] Loại hình from the TCB industry row, read off the start of Sub-segment_ENG
+# (Manufacturing… / Trading… / Services… / …Construction…). Developers, financial
+# intermediation and "Others" do not say → "" (the report then asks the user).
+BUSINESS_TYPE_LABELS = {"san_xuat": "sản xuất", "thuong_mai": "thương mại",
+                        "dich_vu_xay_lap": "dịch vụ xây lắp", "dich_vu_khac": "dịch vụ"}
+
+
+def business_type_of(row: dict[str, Any] | None) -> str:
+    """san_xuat | thuong_mai | dich_vu_xay_lap | dich_vu_khac | '' for one industry row."""
+
+    words = normalize_text(str((row or {}).get("sub_segment") or "")).split()
+    if not words:
+        return ""
+    if words[0] == "manufacturing":
+        return "san_xuat"
+    if words[0] == "trading":
+        return "thuong_mai"
+    if "construction" in words:
+        return "dich_vu_xay_lap"
+    if words[0] in ("services", "service", "accommodation"):
+        return "dich_vu_khac"
+    name = normalize_text(str((row or {}).get("name") or ""))      # "Others" in English: try the Vietnamese name
+    for prefix, kind in (("san xuat", "san_xuat"), ("thuong mai", "thuong_mai"),
+                         ("xay dung", "dich_vu_xay_lap"), ("dich vu", "dich_vu_khac")):
+        if name.startswith(prefix):
+            return kind
+    return ""
+
+
 def lookup(name: Any, segment: str = "", sector: Any = "") -> dict[str, Any] | None:
     """The row of ``name`` (Ngành, Sub-segment_ENG or Bizline; accents and case ignored)
     in ``segment``; ``sector`` breaks ties ("Khác" exists in every sector)."""

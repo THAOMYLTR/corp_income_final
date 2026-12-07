@@ -17,3 +17,16 @@ Test: `testing/test_founding_0812.py`.
 |---|---|---|
 | Case dừng ở bước kiểm tra hồ sơ ("Cần bổ sung thêm tài liệu" — vd không có tài liệu pháp lý nào) vẫn hiện `OK` (nhóm DN trống) | Trạng thái `THIẾU HỒ SƠ` khi không có kết quả thẩm định | `src/utils/batch.py` · test `testing/test_batch_status_0812.py` |
 | Thư mục case không có / không có file (CASES_DIR sai, chưa chạy sort_documents) → notebook chính vẫn chạy, báo "không có tài liệu pháp lý", trạng thái OK, `files: 0` | Dừng case đó với `LỖI: Thư mục case không có hoặc không có file: <đường dẫn> — kiểm tra CASES_DIR…` | `src/utils/batch.py` |
+
+## Loại hình kinh doanh theo bảng ngành TCB
+
+Instruction cũ (05/11 → 17/11) chỉ lấy loại hình từ báo cáo khảo sát thực địa; không có → "Đề nghị người dùng đánh giá bổ sung".
+Báo cáo thực địa mẫu MB không có ô "Loại hình" (chỉ Sản phẩm/dịch vụ) → loại hình luôn trống dù ngành đã khớp bảng ngành TCB.
+
+| Mục | Thay đổi | File |
+|---|---|---|
+| Quy tắc | Báo cáo thực địa (rồi dữ liệu nội bộ) trước; không ghi → theo **ngành trong bảng ngành TCB**: tên ngành tiếng Anh `Manufacturing…` → sản xuất, `Trading…` → thương mại, `…Construction…` → dịch vụ xây lắp, `Services…` → dịch vụ; tên tiếng Anh "Others" thì xét tên tiếng Việt (Sản xuất / Thương mại / Xây dựng / Dịch vụ…). Không xác định (chủ đầu tư KCN, nhà phát triển BĐS, trung gian tài chính, "Khác") → vẫn "Đề nghị người dùng đánh giá bổ sung". | `src/agents/calculator/industry.py` (`business_type_of`), `src/agents/specialist.py` |
+| Ngưỡng Good bureau | Dùng cùng loại hình (trước đây loại hình trống → ngưỡng 6). | `src/agents/specialist.py` |
+| Ô Sản phẩm / dịch vụ | LLM ghi đúng `loai_hinh_kinh_doanh.ten` code đã chọn. | `src/templates/corp-income-cell-specs.md`, Instruction mục 2 |
+
+Test: `testing/test_business_type_0812.py`.

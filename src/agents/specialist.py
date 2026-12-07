@@ -36,6 +36,7 @@ from src.types import ClassifiedDocument
 from src.agents.calculator import cic_metrics
 from src.agents.calculator.borrowers import detect_borrowers
 from src.agents.calculator import business_model
+from src.agents.calculator import industry as industry_table
 from src.agents.documents.document_matrix import get_type
 from src.utils.report.appendix_context import (
     apply_output_conditions,
@@ -197,13 +198,18 @@ class CorpIncomeAnalysis:
         financials = financial_metrics.compute(records, as_of)
         latest = financials["latest_year"]
         btype, btype_note = business_type(records)
+        btype_source = "báo cáo khảo sát thực địa / dữ liệu nội bộ" if btype else ""
+        # [BRD 27/10] with a business plan and a TCB industry, the income is the projection.
+        nganh = business_model.industry(records, financial_metrics.segment_code(financials))
+        if not btype and nganh:
+            # [08/12] báo cáo thực địa không ghi loại hình → theo bảng ngành TCB (cũng dùng cho ngưỡng Good bureau)
+            btype = industry_table.business_type_of(nganh)
+            btype_source = f"bảng ngành TCB ({nganh.get('name')})" if btype else ""
         cic = cic_metrics.compute(
             records, as_of,
             revenue_prev_year=(financials["years"].get(latest) or {}).get("net_revenue") if latest else None,
             business_type=btype)
         corp = corp_group(items, financials, cic, as_of, records)
-        # [BRD 27/10] with a business plan and a TCB industry, the income is the projection.
-        nganh = business_model.industry(records, financial_metrics.segment_code(financials))
         income = financial_metrics.income_estimate(
             financials, borrower_ownership(items, borrower_names), reference_data.get("annual_lt_principal"),
             plan=pick_plan(records), industry=nganh, corp_group=corp["group"])
@@ -275,7 +281,8 @@ class CorpIncomeAnalysis:
             "tin_dung_cic": {k: v for k, v in cic.items() if k != "rows"},
             # [BRD 16/10] the group is decided in code; the LLM words the conclusion around it.
             "phan_nhom_doanh_nghiep": corp,
-            "loai_hinh_kinh_doanh": {"ma": btype, "ghi_chu": btype_note},
+            "loai_hinh_kinh_doanh": {"ma": btype, "ten": industry_table.BUSINESS_TYPE_LABELS.get(btype, ""),
+                                     "nguon": btype_source, "ghi_chu": btype_note},
             "thu_nhap_ghi_nhan": {
                 **income,
                 "gia_tri_trieu_dong": financial_metrics.fmt(income["value"]),
