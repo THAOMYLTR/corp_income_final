@@ -36,3 +36,9 @@ Test: `testing/test_business_type_0812.py`.
 Không có hợp đồng thuê / GCN QSDĐ cho một địa chỉ → trước ghi tắt "(chưa xác định)" sau địa chỉ, dễ hiểu nhầm là địa chỉ
 chưa xác định. Nay ghi "(chưa xác định đi thuê hay sở hữu)". File: `src/templates/corp-income-cell-specs.md` (ô Trụ sở chính,
 Nhà xưởng, Kho hàng), Instruction mục 2 (Địa chỉ).
+
+## Cảnh báo "báo cáo thực địa thiếu loại hình" (thay đổi so với Instruction 17/11)
+
+Theo quyết định 08/12: báo cáo thực địa không ghi loại hình nhưng code đã lấy được loại hình theo bảng ngành TCB → Cảnh báo HĐKD
+KHÔNG ghi "thiếu loại hình". Không lấy được → vẫn cảnh báo. Cảnh báo thiếu ngành nghề giữ nguyên.
+File: `src/templates/corp-income-cell-specs.md` (ô NhanXetHDKD), Instruction mục 2 (Cảnh báo HĐKD).

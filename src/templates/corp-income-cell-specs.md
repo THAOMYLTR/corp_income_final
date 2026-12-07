@@ -41,7 +41,8 @@ Diễn giải chi tiết: <sản phẩm / dịch vụ chính, quy mô — dướ
 ## NhanXetHDKD
 Dòng "Cảnh báo HĐKD" dưới bảng mục 2 — CHỈ liệt kê cảnh báo, mỗi cảnh báo một gạch đầu dòng ngắn (dưới 25 từ),
 không ghi tên file / thư mục / nguồn; chỗ không tương đồng ghi "<A> ≠ <B>" và kết thúc bằng "— đề nghị người dùng đánh giá lại":
-- báo cáo thực địa thiếu loại hình hoặc ngành nghề;
+- báo cáo thực địa thiếu ngành nghề; thiếu loại hình — KHÔNG cảnh báo khi "loai_hinh_kinh_doanh.nguon" là bảng ngành TCB
+  (loại hình đã xác định theo ngành);
 - không có địa chỉ nào trong 3 địa chỉ (TSC, nhà xưởng, kho hàng);
 - địa chỉ TSC trên ĐKKD ("dia_chi_tsc_tren_dkkd") ≠ địa chỉ đọc được trên ảnh thực địa;
 - ảnh thực địa: thiếu biển hiệu hoặc biển hiệu không có tên DN; không có người làm việc; số người làm việc / máy móc không

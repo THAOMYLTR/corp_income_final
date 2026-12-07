@@ -25,5 +25,15 @@ class BusinessTypeFromIndustry0812Test(unittest.TestCase):
         self.assertEqual(set(industry.BUSINESS_TYPE_LABELS), allowed - {""})
 
 
+class NoMissingTypeWarning0812Test(unittest.TestCase):
+    def test_rules_skip_the_warning_when_the_industry_table_gives_the_type(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1] / "src" / "templates"
+        self.assertIn("KHÔNG cảnh báo khi \"loai_hinh_kinh_doanh.nguon\" là bảng ngành TCB",
+                      (root / "corp-income-cell-specs.md").read_text(encoding="utf-8"))
+        self.assertIn("đã lấy được loại hình theo bảng ngành TCB → không cảnh báo thiếu loại hình",
+                      (root / "corp-income-guidance.md").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
