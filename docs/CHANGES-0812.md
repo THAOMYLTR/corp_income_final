@@ -42,3 +42,9 @@ Nhà xưởng, Kho hàng), Instruction mục 2 (Địa chỉ).
 Theo quyết định 08/12: báo cáo thực địa không ghi loại hình nhưng code đã lấy được loại hình theo bảng ngành TCB → Cảnh báo HĐKD
 KHÔNG ghi "thiếu loại hình". Không lấy được → vẫn cảnh báo. Cảnh báo thiếu ngành nghề giữ nguyên.
 File: `src/templates/corp-income-cell-specs.md` (ô NhanXetHDKD), Instruction mục 2 (Cảnh báo HĐKD).
+
+## 5a — chọn phương án kinh doanh đầy đủ nhất
+
+| Lỗi | Sửa | File |
+|---|---|---|
+| Nhiều file "Đề nghị cấp tín dụng" (giấy đề nghị vay vốn, PAKD…) cùng chạy lượt PAKD; code lấy file đầu tiên có doanh thu kế hoạch. Thứ tự file đổi (sau sort_documents) → file chỉ có DT / giá vốn được chọn → 5a mất LNST KH, năm kế hoạch, cơ sở dự phóng, ROS theo dự phóng | Chọn file có doanh thu kế hoạch và **nhiều trường nhất** (DT, LNST, năm, giá vốn, cơ sở); bằng nhau giữ thứ tự cũ | `src/utils/report/appendix_context.py` (`pick_plan`) · test `testing/test_pick_plan_0812.py` |

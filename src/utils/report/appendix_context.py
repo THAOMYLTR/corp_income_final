@@ -352,11 +352,25 @@ def _html_row(values: list[Any]) -> str:
     return "<tr>" + "".join(f"<td>{cell(v)}</td>" for v in values) + "</tr>"
 
 
+PLAN_FIELDS = ("plan_revenue", "plan_profit_after_tax", "plan_year", "plan_cogs", "basis")
+
+
 def pick_plan(records: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """The customer's business plan: the first document with planned revenue."""
+    """The customer's business plan: the most complete document with planned revenue.
+
+    [08/12] Every file classified "Đề nghị cấp tín dụng" runs the plan pass (giấy đề nghị vay vốn,
+    PAKD, tờ trình…). The first one with revenue used to win, so a request letter with only
+    revenue / COGS could hide the full plan (5a then lost LNST KH, the plan year and the basis
+    when the file order changed). Planned revenue still comes first; ties keep document order.
+    """
 
     plans = [r["data"] for r in records if r.get("pass") == "plan" and r["data"].get("has_plan")]
-    plans.sort(key=lambda p: 0 if p.get("plan_revenue") else 1)
+
+    def rank(plan: dict[str, Any]) -> tuple[int, int]:
+        filled = sum(1 for key in PLAN_FIELDS if plan.get(key) not in (None, "", []))
+        return (0 if plan.get("plan_revenue") else 1, -filled)
+
+    plans.sort(key=rank)
     return plans[0] if plans else None
 
 
