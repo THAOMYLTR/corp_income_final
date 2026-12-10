@@ -43,6 +43,15 @@ def _num(value: Any) -> float | None:
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
+def collateral_key(col: dict[str, Any]) -> str:
+    """[10/12] One asset = one key: its code on R20; no code → name + owner + value."""
+
+    code = normalize_text(str(col.get("asset_code") or "")).replace(" ", "")
+    if code:
+        return "code:" + code
+    return "|".join(normalize_text(str(col.get(k) or "")) for k in ("name", "owner", "value"))
+
+
 def compute(records: list[dict[str, Any]], as_of: date, revenue_prev_year: float | None,
             business_type: str = "") -> dict[str, Any]:
     cic = [r for r in records if r.get("pass") == "cic" and isinstance(r.get("data"), dict)]
@@ -94,13 +103,24 @@ def compute(records: list[dict[str, Any]], as_of: date, revenue_prev_year: float
         bucket = rows["TCB" if _is_tcb(lender.get("name")) else "OtherBank"]
         for field in LENDER_FIELDS:
             bucket[field] += _num(lender.get(field)) or 0.0
+    # [10/12] Tổng giá trị TSBĐ cộng theo mã tài sản phân biệt — một tài sản in nhiều lần (nhiều TCTD,
+    # nhiều hợp đồng, nhiều bản in R20) chỉ cộng một lần.
+    seen_assets: dict[str, set[str]] = {"TCB": set(), "OtherBank": set(), "Total": set()}
+    total_collateral = 0.0
     for record in r20:
         for col in record["data"].get("collaterals") or []:
-            bucket = rows["TCB" if _is_tcb(col.get("lender")) else "OtherBank"]
-            bucket["collateral"] += _num(col.get("value")) or 0.0
+            key, group = collateral_key(col), "TCB" if _is_tcb(col.get("lender")) else "OtherBank"
+            bucket = rows[group]
+            if key not in seen_assets[group]:
+                seen_assets[group].add(key)
+                bucket["collateral"] += _num(col.get("value")) or 0.0
+            if key not in seen_assets["Total"]:
+                seen_assets["Total"].add(key)
+                total_collateral += _num(col.get("value")) or 0.0
             if col.get("owner"):
                 bucket["owners"].add(str(col["owner"]))
-    total = {f: rows["TCB"][f] + rows["OtherBank"][f] for f in (*LENDER_FIELDS, "collateral")}
+    total = {f: rows["TCB"][f] + rows["OtherBank"][f] for f in LENDER_FIELDS}
+    total["collateral"] = total_collateral
     for bucket in (*rows.values(), total):
         # "Tổng số dư cấp tín dụng" = dư nợ NH + TDH + khác + cam kết ngoại bảng
         bucket["total"] = sum(bucket[f] for f in LENDER_FIELDS)
@@ -122,9 +142,14 @@ def compute(records: list[dict[str, Any]], as_of: date, revenue_prev_year: float
         for field in ("short_term", "long_term", "finance_lease", "other", "off_balance"):
             row[field] += _num(lender.get(field)) or 0.0
         row["total"] = row["short_term"] + row["long_term"] + row["finance_lease"] + row["other"]
+    lender_assets: dict[str, set[str]] = {}
     for record in r20:
         for col in record["data"].get("collaterals") or []:
             row = lender_row(col.get("lender"))
+            seen = lender_assets.setdefault(row["name"], set())
+            if collateral_key(col) in seen:                   # [10/12] same asset again → not twice
+                continue
+            seen.add(collateral_key(col))
             if col.get("name"):
                 row["collaterals"].append(str(col["name"]))
             row["collateral_value"] += _num(col.get("value")) or 0.0
@@ -183,7 +208,8 @@ def compute(records: list[dict[str, Any]], as_of: date, revenue_prev_year: float
     return {"available": True, "group": group, "group_reason": reason, "warnings": warnings, "validity": validity,
             "rows": rows, "lenders": list(by_lender.values()), "card_late": card_late, "monthly": monthly,
             "query_dates": "; ".join(dates), "special_mention": special, "bad_debt": bad,
-            "avg_balance_12m": avg_balance, "leverage": leverage, "limit": limit, "has_r20": bool(r20)}
+            "avg_balance_12m": avg_balance, "leverage": leverage, "limit": limit, "has_r20": bool(r20),
+            "usd_converted": any(r["data"].get("usd_converted") for r in cic)}
 
 
 def describe_items(items: list[dict[str, Any]], kind: str) -> str:

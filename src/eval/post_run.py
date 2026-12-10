@@ -458,7 +458,7 @@ def check_groups(run: dict) -> list[dict]:
                         "LLM tự hạ quyết định — xem credit_assessment.rui_ro" if result == WARN else ""))
     # Giá trị nguồn thu
     income = corp.get("income_estimate") or {}
-    if group.get("group") != "Bad corp" and income:
+    if income:                                   # [10/12] Bad corp also shows the reference value
         if income.get("method") == "lich_su":
             reasonable = (income.get("lnst") or 0) - (income.get("financial_income") or 0) - (income.get("other_income") or 0)
             ok = income.get("reasonable_lnst") is not None and abs(reasonable - income["reasonable_lnst"]) < 1

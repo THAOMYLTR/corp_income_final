@@ -11,6 +11,9 @@ QUY TẮC BẮT BUỘC:
 - "has_plan": true nếu văn bản có số liệu kế hoạch doanh thu/lợi nhuận; ngược lại false.
 - "plan_year": năm kế hoạch (4 chữ số).
 - "plan_cogs": giá vốn hàng bán kế hoạch, nếu có.
+- "plan_profit_after_tax": lợi nhuận sau thuế (LNST) kế hoạch. PAKD chỉ ghi "Lợi nhuận" / "Lợi nhuận
+  kế hoạch" (không nói trước hay sau thuế) → HIỂU LÀ LNST, ghi vào đây. Chỉ khi văn bản ghi rõ "lợi
+  nhuận trước thuế" mà không có LNST thì để null.
 - "basis": cơ sở khách hàng đưa ra cho kế hoạch (hợp đồng đã ký, đơn hàng, mở rộng
   nhà xưởng...), chép ngắn gọn đúng ý văn bản.
 

@@ -66,6 +66,8 @@ Sử dụng có điều kiện; Good corp và không còn rủi ro trung bình t
 cơ sở hay không, nếu có PAKD). Bad corp: nêu đúng tiêu chí trong "phan_nhom_doanh_nghiep" (DN không hoạt động theo tra cứu
 thuế; mã số thuế không đồng nhất giữa các chứng từ; thành lập < 12 tháng tính từ ngày đăng ký lần đầu; DN không hoạt động theo
 thẩm định thực tế; Bad finance; Bad bureau).
+**Tham khảo:** (CHỈ Bad corp, khi "thu_nhap_ghi_nhan.gia_tri_trieu_dong" có số) một dòng: "Lợi tức / cổ tức tối đa có thể chia
+cho KH theo số liệu lịch sử: <gia_tri_trieu_dong> triệu đồng — không dùng để đánh giá năng lực trả nợ lần này."
 **Điều kiện:** (chỉ khi "Sử dụng có điều kiện") tối đa 2 gạch đầu dòng — việc phải hoàn tất trước giải ngân.
 **Hồ sơ cần bổ sung:** (chỉ khi thiếu tài liệu quan trọng) tối đa 2 gạch đầu dòng, cụ thể, làm được ngay.
-Không nhắc lại công thức / giá trị thu nhập — hệ thống in ngay bên dưới.
+Không nhắc lại công thức / giá trị thu nhập — hệ thống in ngay bên dưới (trừ dòng **Tham khảo** của Bad corp, chỉ ghi giá trị).

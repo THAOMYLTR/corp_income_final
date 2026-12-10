@@ -33,7 +33,8 @@ QUY TẮC BẮT BUỘC:
    → "Sử dụng" khi không còn rủi ro trung bình trở lên.
 5. KHUNG TỪNG Ô: ô nào có "cau_truc" thì viết ĐÚNG khung đó — đúng thứ tự các phần, đúng nhãn in đậm,
    bỏ phần không có nội dung, không thêm phần ngoài khung. Ô "KetLuanNguonThuDoanhNghiep" KHÔNG nhắc
-   lại công thức / giá trị nguồn thu — hệ thống in ngay bên dưới.
+   lại công thức / giá trị nguồn thu — hệ thống in ngay bên dưới; riêng Bad corp ghi thêm dòng "**Tham khảo:**"
+   với giá trị lợi tức / cổ tức tối đa có thể chia cho KH ("thu_nhap_ghi_nhan.gia_tri_trieu_dong") theo khung của ô.
 6. Mục 2 làm đúng mục "2. HOẠT ĐỘNG KINH DOANH" của GUIDANCE: thứ tự ưu tiên nguồn cho sản phẩm và
    địa chỉ. Sơ đồ mô hình HĐKD do hệ thống vẽ — KHÔNG vẽ lại, không liệt kê lại đối tác.
    Ô "NhanXetHDKD" CHỈ ghi các cảnh báo nằm trong danh sách "cau_truc" của ô — KHÔNG tự thêm phép đối

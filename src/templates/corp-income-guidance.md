@@ -217,6 +217,8 @@ description: >-
 **Dư nợ tại TCTD**
 - Chỉ chấp nhận bản tin CIC S10A và R20 tra cứu trong 1 tháng (31 ngày) tính đến thời điểm phân tích; cũ hơn → cảnh báo lấy lại.
 - S10A: dư nợ ngắn hạn, trung dài hạn, cam kết ngoại bảng — cộng các dòng theo từng TCTD. R20: tên TSBĐ, chủ sở hữu, giá trị.
+- Dư nợ: cộng cả dư nợ VND và dư nợ USD; dư nợ USD × tỷ giá 26.000 VND ÷ 10^6 để quy đổi về triệu đồng [code]. Báo cáo ghi chú "Dư nợ USD quy đổi theo tỷ giá 26.000 VND/USD".
+- Tổng giá trị TSBĐ: cộng theo mã tài sản phân biệt — một tài sản xuất hiện nhiều lần trên R20 (nhiều TCTD, nhiều hợp đồng, nhiều bản in) chỉ cộng một lần [code].
 - Bảng theo từng TCTD: dư nợ ngắn hạn, TDH, khác (gồm cam kết ngoại bảng), tổng; tên, giá trị, chủ sở hữu TSBĐ (R20). Tên TCTD viết tắt theo bảng viết tắt ngân hàng (các chi nhánh của một ngân hàng gộp một cột; tên không có trong bảng giữ như CIC ghi). Không có cam kết ngoại bảng → ẩn dòng; không có CIC → "Không có thông tin CIC".
 - Nợ cần chú ý: phần 2.9 (12 tháng). Nợ xấu: phần 2.7 (05 năm).
 
@@ -249,7 +251,7 @@ Khách hàng được phân loại **Bad Corp** khi thuộc ít nhất một tro
 
 (Lệch tên, địa chỉ TSC, NĐDPL, ngày thành lập giữa các chứng từ chỉ là cảnh báo ở mục 1, không làm Bad Corp.)
 
-**Khuyến nghị:** Không sử dụng nguồn thu doanh nghiệp và không thực hiện đánh giá dự phóng.
+**Khuyến nghị:** Không sử dụng nguồn thu doanh nghiệp và không thực hiện đánh giá dự phóng. Vẫn tính lợi tức / cổ tức tối đa có thể chia cho KH theo số liệu lịch sử để tham khảo (không dùng để đánh giá năng lực trả nợ).
 
 **Good Corp**
 
@@ -290,7 +292,8 @@ Normal / Good Corp → khuyến nghị sử dụng nguồn thu doanh nghiệp.
 ##### 7. KẾT LUẬN NGUỒN THU DOANH NGHIỆP
 
 Bad Corp:
-- Không khuyến nghị sử dụng nguồn thu doanh nghiệp (không dự phóng, không tính giá trị nguồn thu).
+- Không khuyến nghị sử dụng nguồn thu doanh nghiệp (không dự phóng).
+- Vẫn tính lợi tức / cổ tức tối đa có thể chia cho KH theo số liệu lịch sử (LNST hợp lý = LNST N-1 − DT tài chính − thu nhập khác; trừ LNST trả nghĩa vụ TDH; × tỷ lệ góp vốn) [code] — ghi trong kết luận là số THAM KHẢO, không dùng để đánh giá năng lực trả nợ lần này.
 
 Normal/Good Corp:
 - Xác định LNST hợp lý.
@@ -320,6 +323,7 @@ Normal/Good Corp:
   - Normal Corp → tối đa "Sử dụng có điều kiện".
   - Good Corp và không còn rủi ro trung bình trở lên → "Sử dụng".
 - **Lý do:** 2–3 lý do mạnh nhất, có số liệu — cơ sở pháp lý, tài chính, tín dụng (và PAKD có cơ sở hay không). Bad Corp: nêu đúng tiêu chí làm DN thành Bad Corp.
+- **Tham khảo:** (chỉ Bad Corp) lợi tức / cổ tức tối đa có thể chia cho KH = giá trị code đã tính (triệu đồng) — không dùng để đánh giá năng lực trả nợ lần này.
 - **Điều kiện:** (nếu "có điều kiện") việc phải hoàn tất trước giải ngân.
 - **Hồ sơ cần bổ sung:** (chỉ khi thiếu tài liệu quan trọng) cụ thể, làm được ngay.
 

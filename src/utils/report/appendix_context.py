@@ -639,7 +639,10 @@ def debt_table(cic: dict[str, Any]) -> str:
                           fm.fmt(cic["rows"]["Total"]["collateral"]) if cic.get("has_r20") else "—"))
     # [Sửa 29/10] footnote + ONE line on whether the CIC used is valid (no repeated CIC warnings)
     validity = cic.get("validity") or ""
-    notes = [("(*) Không cộng vào Tổng dư nợ. " if with_commitment else "") + "(**) Theo bản tin R20."]
+    notes = [("(*) Không cộng vào Tổng dư nợ. " if with_commitment else "")
+             + "(**) Theo bản tin R20, cộng theo mã tài sản (một tài sản chỉ tính một lần)."]
+    if cic.get("usd_converted"):                      # [10/12]
+        notes.append("Dư nợ USD quy đổi theo tỷ giá 26.000 VND/USD, cộng vào dư nợ VND.")
     notes += [("⚠ " if "chưa hợp lệ" in validity else "") + validity] if validity else []
     return ("<table>" + head + "".join(body) + "</table>"
             + "".join(f"<br><i>{html.escape(n)}</i>" for n in notes))
@@ -708,9 +711,11 @@ def income_block(corp: dict[str, Any], income: dict[str, Any]) -> str:
     if corp["group"] == "Bad corp":
         lines += ["Không sử dụng nguồn thu doanh nghiệp, không thực hiện đánh giá dự phóng. Cơ sở:"]
         lines += [f"- {r}" for r in corp["bad_reasons"]]
-        return "\n".join(lines)
+        # [10/12] vẫn tính lợi tức / cổ tức tối đa chia được cho KH (số liệu lịch sử) — chỉ để tham khảo
+        lines += ["", "_Tham khảo — lợi tức / cổ tức tối đa có thể chia cho KH theo số liệu lịch sử "
+                      "(không dùng để đánh giá năng lực trả nợ lần này):_", ""]
     year = income.get("year") or "N-1"
-    proj = income.get("projection")
+    proj = None if corp["group"] == "Bad corp" else income.get("projection")
     if proj:
         k = f" × {proj['growth_factor']:g}".replace(".", ",") if proj["growth_factor"] != 1 else ""
         lines += [
@@ -735,7 +740,7 @@ def income_block(corp: dict[str, Any], income: dict[str, Any]) -> str:
         lines += [
             f"- LNST hợp lý của doanh nghiệp = LNST {year} − DT tài chính − Thu nhập khác = "
             f"{fm.fmt(income['lnst'])} − {fm.fmt(income['financial_income'] or 0)} − "
-            f"{fm.fmt(income['other_income'] or 0)} = **{fm.fmt(income['reasonable_lnst'])}** triệu đồng",
+            f"{fm.fmt(income['other_income'] or 0)} = **{fm.fmt(income['historical_lnst'] if corp['group'] == 'Bad corp' else income['reasonable_lnst'])}** triệu đồng",
         ]
     lines += [
         f"- LNST sử dụng để trả nghĩa vụ TDH doanh nghiệp = Nghĩa vụ trả gốc TDH hằng năm − Khấu hao trong năm = "
@@ -746,7 +751,8 @@ def income_block(corp: dict[str, Any], income: dict[str, Any]) -> str:
            + f"{income['ownership_pct']:g}%".replace(".", ",") + f" = **{fm.fmt(income['value'])}** triệu đồng"
            if income["value"] is not None else ": chưa tính được"),
     ]
-    lines += [f"- ⚠ {w}" for w in income.get("warnings") or []]
+    lines += [f"- ⚠ {w}" for w in income.get("warnings") or []
+              if not (corp["group"] == "Bad corp" and "Bad corp" in w)]
     if income["missing"]:
         lines.append(f"- Thiếu dữ liệu: {'; '.join(income['missing'])}")
     return "\n".join(lines)

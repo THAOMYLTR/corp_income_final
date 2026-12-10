@@ -16,7 +16,11 @@ QUY TẮC BẮT BUỘC:
   "short_term" dư nợ cho vay ngắn hạn, "long_term" dư nợ trung + dài hạn, "other" dư
   nợ khác, "off_balance" cam kết ngoại bảng. "finance_lease": dư nợ cho thuê tài
   chính (nếu bản tin tách riêng; khi đó KHÔNG cộng lại vào "other").
-- "collaterals" (R20): mỗi TSBĐ một dòng: tên/loại TSBĐ, giá trị, chủ sở hữu, TCTD nhận.
+  "currency": "VND" hoặc "USD". Bản tin ghi dư nợ VND và dư nợ USD (ngoại tệ) riêng → mỗi loại
+  tiền một phần tử riêng (cùng tên TCTD); số USD ghi ĐÚNG NHƯ IN, đơn vị USD (không tự quy đổi).
+- "collaterals" (R20): mỗi TSBĐ một dòng: mã TSBĐ ("asset_code", mã / số hiệu tài sản như in),
+  tên/loại TSBĐ, giá trị, chủ sở hữu, TCTD nhận. Một tài sản xuất hiện nhiều lần thì vẫn ghi
+  đủ các dòng như in (hệ thống tự bỏ trùng theo mã).
 - "special_mention_12m": phần 2.9 "Nợ cần chú ý trong 12 tháng gần nhất" — mỗi dòng
   một phần tử (TCTD, ngày/tháng, số tiền). Không có thì [].
 - "bad_debt_5y": phần 2.7 "Lịch sử nợ xấu tín dụng trong 05 năm gần nhất" — mỗi dòng
@@ -24,7 +28,7 @@ QUY TẮC BẮT BUỘC:
 - "card_late_payment_3y": lịch sử chậm thanh toán thẻ tín dụng trong 03 năm
   gần nhất — mỗi dòng một phần tử (TCTD, ngày/tháng, số tiền). Không có thì [].
 - "monthly_balances_12m": phần 2.6 diễn biến dư nợ 12 tháng gần nhất — mỗi tháng một
-  phần tử {"month": "mm/yyyy", "balance": số}.
+  phần tử {"month": "mm/yyyy", "balance": dư nợ VND, "balance_usd": dư nợ USD như in (nếu có)}.
 
 Trả về CHÍNH XÁC JSON sau, không thêm text:
 {
@@ -32,14 +36,14 @@ Trả về CHÍNH XÁC JSON sau, không thêm text:
   "query_date": "dd/mm/yyyy",
   "source_unit": "trieu dong",
   "lenders": [
-    {"name": "...", "short_term": null, "long_term": null, "finance_lease": null, "other": null, "off_balance": null}
+    {"name": "...", "currency": "VND", "short_term": null, "long_term": null, "finance_lease": null, "other": null, "off_balance": null}
   ],
   "collaterals": [
-    {"name": "...", "value": null, "owner": "...", "lender": "..."}
+    {"asset_code": "...", "name": "...", "value": null, "owner": "...", "lender": "..."}
   ],
   "special_mention_12m": [{"lender": "...", "date": "...", "amount": null}],
   "bad_debt_5y": [{"lender": "...", "date": "...", "debt_group": "...", "amount": null}],
   "card_late_payment_3y": [{"lender": "...", "date": "...", "amount": null}],
-  "monthly_balances_12m": [{"month": "mm/yyyy", "balance": null}],
+  "monthly_balances_12m": [{"month": "mm/yyyy", "balance": null, "balance_usd": null}],
   "extraction_notes": ["..."]
 }
