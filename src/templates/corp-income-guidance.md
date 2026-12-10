@@ -107,7 +107,7 @@ description: >-
 - Nhà cung cấp luôn bên TRÁI (mũi tên đi vào DN), khách mua luôn bên PHẢI (mũi tên đi ra) — tuyệt đối không đảo ngược.
 - Ít hơn 5 đối tác thì chỉ ghi số có thật; không bịa tên, không gộp phần còn lại thành "khác"; không có tỷ trọng / giá trị thì chỉ ghi tên đối tác và sản phẩm.
 
-**Cảnh báo HĐKD** [LLM] — chỉ ghi cảnh báo, không có thì "—" (dòng tự ẩn). Mỗi chỗ không tương đồng phải cảnh báo "yêu cầu người dùng đánh giá lại":
+**Cảnh báo HĐKD** [LLM] — chỉ ghi các cảnh báo dưới đây (danh sách "Cảnh báo khi" ở đầu mục 2 là tiêu chí chung, không in thêm), mỗi cảnh báo một dòng; không có thì "—" (dòng tự ẩn). Mỗi chỗ không tương đồng phải cảnh báo "yêu cầu người dùng đánh giá lại":
 - Báo cáo thực địa thiếu loại hình, ngành nghề. (Thiếu loại hình nhưng đã lấy được loại hình theo bảng ngành TCB → không cảnh báo thiếu loại hình.)
 - Không có địa chỉ nào trong 3 địa chỉ (TSC, nhà xưởng, kho hàng); địa chỉ TSC trên ĐKKD không khớp địa chỉ đọc được trên ảnh site visit.
 - Hình ảnh thực địa thiếu biển hiệu hoặc biển hiệu không có tên DN, không có người làm việc / số người làm việc / máy móc không phù hợp ngành nghề và loại hình.

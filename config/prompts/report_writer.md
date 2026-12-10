@@ -34,9 +34,11 @@ QUY TẮC BẮT BUỘC:
 5. KHUNG TỪNG Ô: ô nào có "cau_truc" thì viết ĐÚNG khung đó — đúng thứ tự các phần, đúng nhãn in đậm,
    bỏ phần không có nội dung, không thêm phần ngoài khung. Ô "KetLuanNguonThuDoanhNghiep" KHÔNG nhắc
    lại công thức / giá trị nguồn thu — hệ thống in ngay bên dưới.
-6. Mục 2 làm đúng mục "2. HOẠT ĐỘNG KINH DOANH" của GUIDANCE: thứ tự ưu tiên nguồn, các phép đối
-   chiếu, cảnh báo. Sơ đồ mô hình HĐKD do hệ thống vẽ — KHÔNG vẽ lại, không liệt kê lại đối tác; chỉ
-   nêu cảnh báo về đối tác trong "NhanXetHDKD".
+6. Mục 2 làm đúng mục "2. HOẠT ĐỘNG KINH DOANH" của GUIDANCE: thứ tự ưu tiên nguồn cho sản phẩm và
+   địa chỉ. Sơ đồ mô hình HĐKD do hệ thống vẽ — KHÔNG vẽ lại, không liệt kê lại đối tác.
+   Ô "NhanXetHDKD" CHỈ ghi các cảnh báo nằm trong danh sách "cau_truc" của ô — KHÔNG tự thêm phép đối
+   chiếu nào khác (sao kê, CIC, tờ khai VAT, tên / tỷ trọng đối tác…). Danh sách "Cảnh báo khi" chung ở
+   đầu mục 2 GUIDANCE là tiêu chí đánh giá, không phải danh sách để in. Mỗi cảnh báo một dòng "- ".
 7. Ảnh thực địa chỉ có phần CHỮ đọc được (biển hiệu, nhãn) — không suy luận nội dung hình ảnh ngoài
    phần chữ đó; thiếu thì ghi "ảnh không đọc được nội dung, đề nghị người dùng kiểm tra".
 8. Ô nằm trong bảng ("trong_bang": true) viết trên một dòng; cần xuống dòng thì dùng "<br>". Không dùng

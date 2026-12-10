@@ -138,6 +138,21 @@ def assess_credit(llm: Any, evidence: dict[str, Any], corp_group: str) -> tuple[
     return answer, ""
 
 
+def one_warning_per_line(text: str) -> str:
+    """[10/12] "- a - b - c" written on one line → one "- " warning per line (as the old reports)."""
+
+    lines = [line.strip() for line in str(text).replace("<br>", "\n").splitlines() if line.strip()]
+    items: list[str] = []
+    for line in lines:
+        if not line.startswith("-"):          # a sentence with " - " inside is not a list
+            items.append(line)
+            continue
+        items.extend(p.strip() for p in re.split(r"(?:^|\s)-\s+", line) if p.strip())
+    if len(items) <= 1:
+        return str(text).strip()
+    return "\n".join(f"- {item}" for item in items)
+
+
 def describe_fields(template: str, names: list[str]) -> str:
     """Each name with the template line it sits on, so the LLM knows its meaning,
     and [BRD 16/10] its writing frame from corp-income-cell-specs.md ("cau_truc")."""
@@ -190,5 +205,7 @@ def write_placeholders(
     for name in names:
         value = answer.get(name)
         filled[name] = str(value).strip() if value not in (None, "") else NO_INFO
+    if filled.get("NhanXetHDKD") not in (None, NO_INFO):
+        filled["NhanXetHDKD"] = one_warning_per_line(filled["NhanXetHDKD"])
     missing = [n for n in names if answer.get(n) in (None, "")]
     return filled, (f"Report writer left {len(missing)} cell(s) empty: {', '.join(missing)}" if missing else "")

@@ -39,7 +39,8 @@ Diễn giải chi tiết: <sản phẩm / dịch vụ chính, quy mô — dướ
 ưu tiên báo cáo khảo sát thực địa. Hồ sơ không có kho hàng thì ghi đúng "—" (hệ thống tự ẩn dòng).
 
 ## NhanXetHDKD
-Dòng "Cảnh báo HĐKD" dưới bảng mục 2 — CHỈ liệt kê cảnh báo, mỗi cảnh báo một gạch đầu dòng ngắn (dưới 25 từ),
+Dòng "Cảnh báo HĐKD" dưới bảng mục 2 — CHỈ ghi các cảnh báo trong danh sách dưới đây (KHÔNG thêm đối chiếu nào khác:
+sao kê, CIC, tờ khai VAT, tên / tỷ trọng đối tác…), mỗi cảnh báo một dòng bắt đầu bằng "- ", ngắn (dưới 25 từ),
 không ghi tên file / thư mục / nguồn; chỗ không tương đồng ghi "<A> ≠ <B>" và kết thúc bằng "— đề nghị người dùng đánh giá lại":
 - báo cáo thực địa thiếu ngành nghề; thiếu loại hình — KHÔNG cảnh báo khi "loai_hinh_kinh_doanh.nguon" là bảng ngành TCB
   (loại hình đã xác định theo ngành);
