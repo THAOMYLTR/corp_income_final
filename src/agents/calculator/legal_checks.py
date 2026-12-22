@@ -696,9 +696,10 @@ def check_shareholders(records, as_of: date, watchlist, borrower_names: list[str
     if pcts and all(p is not None for p in pcts):
         total = round(sum(pcts), 2)
         if abs(total - 100) > 0.5:
-            add("ownership_not_100", "warning", f"Tổng tỷ lệ sở hữu = {total}% (≠ 100%)", [_cite(primary)])
+            add("ownership_not_100", "warning", f"Tổng tỷ lệ sở hữu = {total:g}% (≠ 100%)".replace(".", ","),
+                [_cite(primary)])
         else:
-            add("ownership_100", "ok", f"Tổng tỷ lệ sở hữu = {total}%", [_cite(primary)])
+            add("ownership_100", "ok", f"Tổng tỷ lệ sở hữu = {total:g}%".replace(".", ","), [_cite(primary)])
     else:
         add("ownership_incomplete", "warning", "Thiếu tỷ lệ sở hữu/vốn góp của một số thành viên", [_cite(primary)])
     capitals = [_num(r["capital_amount"]) for r in rows]
