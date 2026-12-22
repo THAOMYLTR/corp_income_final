@@ -1,8 +1,10 @@
 # Thay đổi 22/12/2026 — Instruction theo bản người dùng gửi
 
 `src/templates/corp-income-guidance.md` thay bằng bản người dùng gửi 22/12, giữ nguyên văn (chỉ định dạng markdown).
-Sửa định dạng khi dán: ký tự gạch đầu dòng Word; "()" → "(\*)" (dấu sao bị mất khi dán); "b6." → "6."; "TSĐB" → "TSBĐ";
-dòng gộp hai ý (" - Nếu Chi phí lãi vay…") tách thành hai gạch đầu dòng.
+Sửa định dạng khi dán: ký tự gạch đầu dòng Word; "()" → "(*)" (dấu sao bị mất khi dán — ghi không escape vì file gửi
+nguyên văn cho LLM); "b6." → "6."; "TSĐB" → "TSBĐ"; "->" → "→"; ngoặc kép cong → thẳng; ")-1" / ")− 1" → ") − 1";
+dòng gộp hai ý (" - Nếu Chi phí lãi vay…") tách thành hai gạch đầu dòng. Kiểm tra hai chiều bằng script: không mất dòng
+nào, không thêm dòng nào ngoài bản người dùng.
 
 Test cập nhật theo nội dung mới: `testing/test_guidance_0712.py` (danh sách quy tắc bắt buộc), `test_cic_income_1012.py`,
 `test_business_type_0812.py`.
@@ -23,3 +25,16 @@ Test cập nhật theo nội dung mới: `testing/test_guidance_0712.py` (danh s
 | 10 | Địa chỉ: không còn ghi đi thuê / sở hữu | `cell-specs` vẫn yêu cầu "(… / chưa xác định đi thuê hay sở hữu)" |
 | 11 | Bad Corp: "Không khuyến nghị sử dụng" — không nhắc lợi tức tham khảo | code + `cell-specs` vẫn in lợi tức / cổ tức tham khảo cho Bad corp (quyết định 10/12) |
 | 12 | "Biến động doanh thu = DT N-1 / DT N-2" (không "− 1"); dòng "mỗi cột … − 1" vẫn giữ | code tính "− 1" |
+
+## Chỗ chính Instruction 22/12 có thể mâu thuẫn / nhầm (giữ nguyên văn — chờ người dùng xác nhận)
+
+| # | Chỗ | Vấn đề |
+|---|---|---|
+| A | 3. "Biến động doanh thu = DT N-1 / DT N-2" | Không có "− 1", trong khi dòng "mỗi cột … − 1" và Good finance "> 0%" ngụ ý có "− 1" (tỷ số không trừ 1 luôn > 0%) |
+| B | 2. Mô hình HĐKD — "Đầu ra: … (Báo cáo khảo sát thực địa → Hợp đồng đầu vào → Hóa đơn đầu vào → Ghi Có TK 131 …)" | Đầu ra nhưng ghi "hợp đồng / hóa đơn đầu vào"; bản trước ghi "Ghi Nợ TK 131" cho doanh thu bán hàng |
+| C | 1a "chỗ các nguồn không khớp ghi ở Cảnh báo pháp lý", "Năm thành lập … Cảnh báo nếu không khớp" | Danh sách Cảnh báo pháp lý mới không còn mục lệch tên / NĐDPL / năm thành lập giữa các nguồn |
+| D | 1b "Ưu tiên tại Báo cáo khảo sát thực địa" và "Văn bản mới hơn có tỷ lệ thì thay văn bản cũ" | Hai quy tắc chọn tỷ lệ góp vốn có thể ra kết quả khác nhau (thực địa cũ hơn Sổ cổ đông mới) |
+| E | Bad finance: "thuế … TH <> 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại"; "DT BQ tháng giảm > 20% → cảnh báo doanh thu suy giảm" | Ghi trong danh sách Bad finance nhưng câu chữ là "cảnh báo" — chưa rõ là tiêu chí Bad finance hay chỉ cảnh báo |
+| F | Bad finance / cảnh báo "DTT khác biệt lớn so với …" | Không có ngưỡng "lớn" (code đang dùng lệch > 20% với tờ khai VAT) |
+| G | Mục 2 "Cảnh báo khi: Không có một trong 3 địa chỉ" và ô Cảnh báo HĐKD "Không có cả 03 địa chỉ" | Hai mức khác nhau (danh sách chung không in — ô in theo "cả 03") |
+| H | Phân công "[chỉ tham khảo — không hiển thị]" | Không còn quy tắc nào mang nhãn này; prompt vẫn coi "DTT lệch sao kê" là chỉ tham khảo, trong khi Instruction mới coi là cảnh báo / Bad finance |

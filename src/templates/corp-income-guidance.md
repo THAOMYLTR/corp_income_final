@@ -57,7 +57,7 @@ description: >-
 - Nếu là loại hình công ty TNHH một thành viên hoặc doanh nghiệp tư nhân thì chủ sở hữu hoặc chủ doanh nghiệp ghi trên ĐKKD sẽ chính là người sở hữu 100% doanh nghiệp.
 - Mối quan hệ: ghi nếu cổ đông là người đại diện theo PL; quan hệ giữa các thành viên ưu tiên lấy từ báo cáo khảo sát thực địa.
 - Chức vụ, mối quan hệ với KH vay, mức độ ảnh hưởng, đánh giá năng lực lấy từ báo cáo khảo sát thực địa; không có → "—".
-- Thứ tự dòng: thành viên góp vốn (tỷ lệ giảm dần) → NĐDPL không góp vốn → người chỉ có trong báo cáo thực địa. Người đứng ra vay đánh dấu "(\*)", chú thích "(\*) Người đứng ra vay." dưới bảng. Thành viên chưa rõ tỷ lệ → "—"; người không góp vốn → "0".
+- Thứ tự dòng: thành viên góp vốn (tỷ lệ giảm dần) → NĐDPL không góp vốn → người chỉ có trong báo cáo thực địa. Người đứng ra vay đánh dấu "(*)", chú thích "(*) Người đứng ra vay." dưới bảng. Thành viên chưa rõ tỷ lệ → "—"; người không góp vốn → "0".
 - Thay đổi thành viên góp vốn / NĐDPL trong 12 tháng: tra cứu bocaodientu.gov.vn.
 
 **Cảnh báo pháp lý** [code] — chỉ hiện khi có:

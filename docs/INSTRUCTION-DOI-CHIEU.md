@@ -1,3 +1,5 @@
+> **Đã thay thế (22/12):** Instruction hiện tại là bản người dùng gửi 22/12 — xem `docs/CHANGES-2212.md`. File này chỉ còn giá trị lịch sử (đối chiếu bản 17/11 → 07/12).
+
 # Đối chiếu Instruction — bản 17/11 → bản hợp nhất 07/12
 
 File: `src/templates/corp-income-guidance.md` (gửi nguyên văn cho LLM viết báo cáo và LLM nhận định tín dụng).

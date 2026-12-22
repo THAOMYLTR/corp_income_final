@@ -18,7 +18,7 @@ MUST_HAVE = {   # [22/12] theo Instruction người dùng gửi 22/12
     "1b ưu tiên thực địa": "Họ tên, tỷ lệ góp vốn: Ưu tiên tại Báo cáo khảo sát thực địa",
     "TNHH MTV / DNTN 100%": "người sở hữu 100% doanh nghiệp",
     "Năm thành lập đủ ngày / 01/01": "hiển thị 01/01/năm thành lập",
-    "Người đứng ra vay (*)": "(\\*) Người đứng ra vay.",
+    "Người đứng ra vay (*)": '"(*)", chú thích "(*) Người đứng ra vay."',
     # 2. HĐKD
     "Đối tác >= 80%": "Tồn tại đối tác đầu vào có tỷ trọng >= 80%",
     "Đối tác trùng tên DN": "Tên đối tác đầu ra trùng với tên doanh nghiệp",
@@ -70,6 +70,7 @@ class Guidance0712Test(unittest.TestCase):
         self.assertNotIn("Ảnh hưởng tới quyết định", text)
         self.assertNotIn("(31 ngày)", text)            # [22/12] 30 ngày
         self.assertNotIn("nợ xấu trong 24 tháng", text)  # [22/12] 5 năm
+        self.assertNotIn("\\*", text)                 # gửi nguyên văn cho LLM — không escape markdown
 
 
 class ReferenceOnly0712Test(unittest.TestCase):
