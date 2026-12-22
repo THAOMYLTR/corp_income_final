@@ -31,7 +31,8 @@ class NoMissingTypeWarning0812Test(unittest.TestCase):
         root = Path(__file__).resolve().parents[1] / "src" / "templates"
         self.assertIn("KHÔNG cảnh báo khi \"loai_hinh_kinh_doanh.nguon\" là bảng ngành TCB",
                       (root / "corp-income-cell-specs.md").read_text(encoding="utf-8"))
-        self.assertIn("đã lấy được loại hình theo bảng ngành TCB → không cảnh báo thiếu loại hình",
+        # [22/12] Instruction: ô Cảnh báo HĐKD chỉ cảnh báo "thiếu thông tin ngành nghề"
+        self.assertIn("- Nội dung báo cáo khảo sát thực địa thiếu thông tin ngành nghề\n",
                       (root / "corp-income-guidance.md").read_text(encoding="utf-8"))
 
 

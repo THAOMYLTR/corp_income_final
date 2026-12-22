@@ -81,7 +81,7 @@ class BadCorpReference1012Test(unittest.TestCase):
         specs = (ROOT / "src" / "templates" / "corp-income-cell-specs.md").read_text(encoding="utf-8")
         guide = (ROOT / "src" / "templates" / "corp-income-guidance.md").read_text(encoding="utf-8")
         self.assertIn("**Tham khảo:** (CHỈ Bad corp", specs)
-        self.assertIn("26.000", guide)
+        self.assertIn("tỷ giá 26000 VND", guide)
         self.assertIn("mã tài sản phân biệt", guide)
 
 
