@@ -79,9 +79,12 @@ class ReferenceOnly0712Test(unittest.TestCase):
     MARK = "[chỉ tham khảo — không hiển thị]"
 
     def test_prompts_forbid_them(self):
+        # [22/12] Instruction không còn nhãn; prompt nói thẳng: hệ thống chưa so DTT với sao kê
         root = GUIDANCE.parents[2] / "config" / "prompts"
         for name in ("report_writer.md", "credit_assessment.md"):
-            self.assertIn(self.MARK, (root / name).read_text(encoding="utf-8"), name)
+            text = (root / name).read_text(encoding="utf-8")
+            self.assertIn("CHƯA so DTT với sao kê", text, name)
+            self.assertNotIn("khoản mục tài sản bất thường", text, name)
 
     def test_template_and_report_code_do_not_show_them(self):
         root = GUIDANCE.parents[2]

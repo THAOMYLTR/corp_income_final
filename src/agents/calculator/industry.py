@@ -98,7 +98,7 @@ def prompt_list() -> str:
 # (Manufacturing… / Trading… / Services… / …Construction…). Developers, financial
 # intermediation and "Others" do not say → "" (the report then asks the user).
 BUSINESS_TYPE_LABELS = {"san_xuat": "sản xuất", "thuong_mai": "thương mại",
-                        "dich_vu_xay_lap": "dịch vụ xây lắp", "dich_vu_khac": "dịch vụ"}
+                        "dich_vu_xay_lap": "dịch vụ xây lắp", "dich_vu_khac": "dịch vụ khác"}
 
 
 def business_type_of(row: dict[str, Any] | None) -> str:

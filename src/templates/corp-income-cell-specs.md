@@ -7,20 +7,21 @@ Nội dung bên dưới là khung LLM PHẢI theo — thứ tự các phần, s�
 Ô không có mục ở đây thì LLM viết theo quy tắc chung (config/prompts/report_writer.md).
 Ghi chú trong khối này không gửi cho LLM.
 
-Khớp với corp-income-guidance.md (Instruction final) và corp-income-structure.md:
+Khớp với corp-income-guidance.md (Instruction 22/12) và corp-income-structure.md:
 6 ô LLM viết = SanPhamDichVu (2a), TruSoChinh / NhaXuong / KhoHang / NhanXetHDKD (2b),
 KetLuanNguonThuDoanhNghiep (5b). Mọi ô khác do code điền.
 -->
 
 ## SanPhamDichVu
 Đúng 3 dòng ngắn nối bằng "<br>", KHÔNG ghi nguồn / tên file:
-Loại hình: <sản xuất / thương mại / dịch vụ>
+Loại hình: <sản xuất / thương mại / dịch vụ xây lắp / dịch vụ khác>
 Tên ngành: <tên theo "nganh_tcb">
 Diễn giải chi tiết: <sản phẩm / dịch vụ chính, quy mô — dưới 25 từ>
 - Loại hình: ghi đúng "loai_hinh_kinh_doanh.ten" (code đã chọn: báo cáo khảo sát thực địa trước; báo cáo thực địa không ghi
   thì theo bảng ngành TCB). Đa loại hình: ghi loại hình có tỷ trọng lớn nhất kèm tỷ trọng / giá trị. "ten" trống:
   ghi "Đề nghị người dùng đánh giá bổ sung".
-- Tên ngành: dùng đúng tên trong "nganh_tcb". Chưa có "nganh_tcb": ghi tên ngành như hồ sơ + "(chưa đối chiếu bảng ngành TCB)".
+- Tên ngành: lấy theo báo cáo khảo sát thực địa, đối chiếu bảng ngành TCB — ghi đúng tên trong "nganh_tcb". Chưa có
+  "nganh_tcb": ghi tên ngành như báo cáo thực địa / hồ sơ + "(chưa đối chiếu bảng ngành TCB)".
 - Diễn giải chi tiết: có "san_pham_dich_vu_bao_cao_thuc_dia" thì bắt đầu ĐÚNG bằng câu đó (báo cáo thực địa được ưu tiên);
   báo cáo thực địa không có thông tin thì ghi "—".
 
@@ -39,23 +40,24 @@ Diễn giải chi tiết: <sản phẩm / dịch vụ chính, quy mô — dướ
 ưu tiên báo cáo khảo sát thực địa. Hồ sơ không có kho hàng thì ghi đúng "—" (hệ thống tự ẩn dòng).
 
 ## NhanXetHDKD
-Dòng "Cảnh báo HĐKD" dưới bảng mục 2 — CHỈ ghi các cảnh báo trong danh sách dưới đây (KHÔNG thêm đối chiếu nào khác:
-sao kê, CIC, tờ khai VAT, tên / tỷ trọng đối tác…), mỗi cảnh báo một dòng bắt đầu bằng "- ", ngắn (dưới 25 từ),
-không ghi tên file / thư mục / nguồn; chỗ không tương đồng ghi "<A> ≠ <B>" và kết thúc bằng "— đề nghị người dùng đánh giá lại":
-- báo cáo thực địa thiếu ngành nghề; thiếu loại hình — KHÔNG cảnh báo khi "loai_hinh_kinh_doanh.nguon" là bảng ngành TCB
-  (loại hình đã xác định theo ngành);
-- không có địa chỉ nào trong 3 địa chỉ (TSC, nhà xưởng, kho hàng);
-- địa chỉ TSC trên ĐKKD ("dia_chi_tsc_tren_dkkd") ≠ địa chỉ đọc được trên ảnh thực địa;
-- ảnh thực địa: thiếu biển hiệu hoặc biển hiệu không có tên DN; không có người làm việc; số người làm việc / máy móc không
-  phù hợp ngành nghề và loại hình; chữ đọc được trên ảnh (biển hiệu, nhãn hàng) ≠ sản phẩm / dịch vụ trong báo cáo thực địa
-  (ảnh chỉ có văn phòng / địa điểm, không có sản phẩm → bỏ qua đối chiếu này);
-- sản phẩm / dịch vụ đầu ra trên hợp đồng kinh tế, hóa đơn đầu ra ≠ báo cáo thực địa (hợp đồng nguyên tắc không xác định
-  sản phẩm → bỏ qua);
-- ngành nghề theo dữ liệu thẩm định KHDN nội bộ TCB ≠ báo cáo thực địa → ghi thêm "reflag rủi ro cao";
-- đối tác trong "mo_hinh_hdkd" không khớp báo cáo thực địa; đối tác chính cùng NĐDPL hoặc cùng địa chỉ TSC với DN →
-  "cảnh báo mua đi bán lại, đề nghị người dùng đánh giá".
-KHÔNG lặp lại cảnh báo đã có trong ô CanhBaoPhapLy (mục 1b, xem "gia_tri_da_dien"), nhất là các chỗ không khớp giữa
-nguồn (tên, MST, ngày thành lập, người đại diện…). Không có cảnh báo nào thì ghi đúng "—" (hệ thống tự ẩn dòng).
+Dòng "Cảnh báo HĐKD" dưới bảng mục 2 — CHỈ ghi các cảnh báo trong danh sách dưới đây (Instruction mục 2, ô Cảnh báo HĐKD),
+KHÔNG thêm cảnh báo hay phép đối chiếu nào khác (sao kê, CIC, tờ khai VAT…). Mỗi cảnh báo một dòng bắt đầu bằng "- ",
+ngắn (dưới 25 từ), không ghi tên file / thư mục / nguồn; chỗ không tương đồng ghi "<A> ≠ <B>" và kết thúc bằng
+"— đề nghị người dùng đánh giá lại":
+- địa chỉ TSC không khớp giữa ĐKKD ("dia_chi_tsc_tren_dkkd"), báo cáo khảo sát thực địa và hình ảnh site visit;
+- ngành nghề thực tế khác ngành nghề đăng ký;
+- không xác định được sản phẩm / dịch vụ;
+- hình ảnh thực địa: (i) thiếu biển hiệu công ty, hoặc biển hiệu không có tên doanh nghiệp; (ii) không có người làm việc /
+  số người làm việc / máy móc không phù hợp ngành nghề và loại hình theo báo cáo thực địa;
+- báo cáo khảo sát thực địa thiếu thông tin ngành nghề;
+- ngành nghề theo dữ liệu thẩm định KHDN nội bộ TCB (nếu KH ETC TCB) ≠ ngành nghề trên báo cáo thực địa;
+- không có cả 03 địa chỉ (trụ sở chính, kho hàng, nhà xưởng);
+- đối tác đầu vào có tỷ trọng ≥ 80% ("mo_hinh_hdkd.dau_vao", "share_pct");
+- đối tác đầu ra có tỷ trọng ≥ 80% ("mo_hinh_hdkd.dau_ra", "share_pct");
+- tên đối tác đầu vào trùng với tên doanh nghiệp;
+- tên đối tác đầu ra trùng với tên doanh nghiệp.
+KHÔNG lặp lại cảnh báo đã có trong ô CanhBaoPhapLy (mục 1b, xem "gia_tri_da_dien").
+Không có cảnh báo nào thì ghi đúng "—" (hệ thống tự ẩn dòng).
 
 ## KetLuanNguonThuDoanhNghiep
 NGẮN GỌN — tối đa ~90 từ, KHÔNG ghi nguồn / tên file. Dùng đúng "quyet_dinh" của "danh_gia_tin_dung" và nhóm trong

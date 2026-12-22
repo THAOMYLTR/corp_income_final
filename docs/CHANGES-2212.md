@@ -38,3 +38,16 @@ Test cập nhật theo nội dung mới: `testing/test_guidance_0712.py` (danh s
 | F | Bad finance / cảnh báo "DTT khác biệt lớn so với …" | Không có ngưỡng "lớn" (code đang dùng lệch > 20% với tờ khai VAT) |
 | G | Mục 2 "Cảnh báo khi: Không có một trong 3 địa chỉ" và ô Cảnh báo HĐKD "Không có cả 03 địa chỉ" | Hai mức khác nhau (danh sách chung không in — ô in theo "cả 03") |
 | H | Phân công "[chỉ tham khảo — không hiển thị]" | Không còn quy tắc nào mang nhãn này; prompt vẫn coi "DTT lệch sao kê" là chỉ tham khảo, trong khi Instruction mới coi là cảnh báo / Bad finance |
+
+## File LLM đọc kèm Instruction — đã chỉnh theo Instruction 22/12
+
+| File | Thay đổi |
+|---|---|
+| `src/templates/corp-income-cell-specs.md` | Ô Sản phẩm / dịch vụ: 4 loại hình (sản xuất / thương mại / dịch vụ xây lắp / dịch vụ khác); tên ngành lấy theo báo cáo thực địa, đối chiếu bảng ngành TCB. Ô Cảnh báo HĐKD: danh sách 11 mục theo Instruction (thêm đối tác ≥ 80%, tên đối tác trùng tên DN, TSC lệch giữa ĐKKD / thực địa / ảnh, "không có cả 03 địa chỉ"; bỏ thiếu loại hình, ảnh ↔ sản phẩm, hợp đồng ↔ thực địa, "reflag rủi ro cao", mua đi bán lại). Ghi chú đầu file: Instruction 22/12. |
+| `config/prompts/report_writer.md` | Quy tắc 6 không còn cấm xét tên / tỷ trọng đối tác (Instruction mới có cảnh báo đối tác). Quy tắc 11 không còn dựa vào nhãn "[chỉ tham khảo]" (Instruction không còn quy tắc nào mang nhãn) và bỏ "khoản mục tài sản bất thường": nói thẳng hệ thống chưa so DTT với sao kê. |
+| `config/prompts/credit_assessment.md` | Như quy tắc 11 ở trên. |
+| `src/agents/calculator/industry.py` | Nhãn loại hình "dịch vụ" → "dịch vụ khác". |
+
+Còn chờ quyết định (không sửa): Bad corp dòng **Tham khảo** lợi tức; ghi "đi thuê / sở hữu" sau địa chỉ; Good corp luôn
+"Sử dụng" (Instruction mới bỏ "khi không còn rủi ro trung bình trở lên"); DTT lệch sao kê (cảnh báo thật hay chưa kiểm tra);
+các mục code ở bảng trên.

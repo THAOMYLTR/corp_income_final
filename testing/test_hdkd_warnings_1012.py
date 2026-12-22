@@ -26,5 +26,20 @@ class HdkdWarnings1012Test(unittest.TestCase):
         self.assertIn("CHỈ ghi các cảnh báo trong danh sách dưới đây", specs)
 
 
+class HdkdList2212Test(unittest.TestCase):
+    """[22/12] Danh sách ô Cảnh báo HĐKD theo Instruction 22/12."""
+
+    def test_new_items_and_removed_ones(self):
+        specs = (ROOT / "src" / "templates" / "corp-income-cell-specs.md").read_text(encoding="utf-8")
+        hdkd = specs[specs.index("## NhanXetHDKD"):specs.index("## KetLuanNguonThuDoanhNghiep")]
+        for item in ("tỷ trọng ≥ 80%", "trùng với tên doanh nghiệp", "không có cả 03 địa chỉ",
+                     "hình ảnh site visit", "ngành nghề thực tế khác ngành nghề đăng ký"):
+            self.assertIn(item, hdkd)
+        for gone in ("mua đi bán lại", "reflag", "hợp đồng kinh tế"):
+            self.assertNotIn(gone, hdkd)
+        prompt = (ROOT / "config" / "prompts" / "report_writer.md").read_text(encoding="utf-8")
+        self.assertNotIn("tên / tỷ trọng đối tác", prompt)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -38,7 +38,7 @@ QUY TẮC BẮT BUỘC:
 6. Mục 2 làm đúng mục "2. HOẠT ĐỘNG KINH DOANH" của GUIDANCE: thứ tự ưu tiên nguồn cho sản phẩm và
    địa chỉ. Sơ đồ mô hình HĐKD do hệ thống vẽ — KHÔNG vẽ lại, không liệt kê lại đối tác.
    Ô "NhanXetHDKD" CHỈ ghi các cảnh báo nằm trong danh sách "cau_truc" của ô — KHÔNG tự thêm phép đối
-   chiếu nào khác (sao kê, CIC, tờ khai VAT, tên / tỷ trọng đối tác…). Danh sách "Cảnh báo khi" chung ở
+   chiếu nào khác (sao kê, CIC, tờ khai VAT…). Danh sách "Cảnh báo khi" chung ở
    đầu mục 2 GUIDANCE là tiêu chí đánh giá, không phải danh sách để in. Mỗi cảnh báo một dòng "- ".
 7. Ảnh thực địa chỉ có phần CHỮ đọc được (biển hiệu, nhãn) — không suy luận nội dung hình ảnh ngoài
    phần chữ đó; thiếu thì ghi "ảnh không đọc được nội dung, đề nghị người dùng kiểm tra".
@@ -50,8 +50,8 @@ QUY TẮC BẮT BUỘC:
    "đáng kể") và lặp lại nguyên văn giá trị đã có trong bảng.
 10. "ban_nhap_code" (nếu có): bản nháp hệ thống viết cho một số ô. Viết lại theo "cau_truc", GIỮ NGUYÊN
    mọi con số, tỷ lệ, ngày, tên và cảnh báo trong bản nháp; không thêm sự kiện ngoài bản nháp và hồ sơ.
-11. Quy tắc GUIDANCE ghi "[chỉ tham khảo — không hiển thị]" (khoản mục tài sản bất thường; DTT lệch
-    sao kê / phần mềm bán hàng): KHÔNG viết các kiểm tra này vào bất kỳ ô nào, không dùng làm lý do / điều kiện.
+11. Hệ thống CHƯA so DTT với sao kê / phần mềm bán hàng (chỉ so tờ khai VAT): KHÔNG tự nêu kiểm tra này
+    ở bất kỳ ô nào, không dùng làm lý do / điều kiện.
 
 ĐẦU RA: CHỈ một đối tượng JSON, khóa là ĐÚNG tên các ô được yêu cầu, giá trị là
 chuỗi. Không thêm khóa khác, không thêm chữ ngoài JSON.

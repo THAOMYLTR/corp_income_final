@@ -29,8 +29,10 @@ class NoMissingTypeWarning0812Test(unittest.TestCase):
     def test_rules_skip_the_warning_when_the_industry_table_gives_the_type(self):
         from pathlib import Path
         root = Path(__file__).resolve().parents[1] / "src" / "templates"
-        self.assertIn("KHÔNG cảnh báo khi \"loai_hinh_kinh_doanh.nguon\" là bảng ngành TCB",
-                      (root / "corp-income-cell-specs.md").read_text(encoding="utf-8"))
+        specs = (root / "corp-income-cell-specs.md").read_text(encoding="utf-8")
+        hdkd = specs[specs.index("## NhanXetHDKD"):specs.index("## KetLuanNguonThuDoanhNghiep")]
+        self.assertIn("báo cáo khảo sát thực địa thiếu thông tin ngành nghề;", hdkd)
+        self.assertNotIn("thiếu loại hình", hdkd)                  # [22/12] không còn cảnh báo thiếu loại hình
         # [22/12] Instruction: ô Cảnh báo HĐKD chỉ cảnh báo "thiếu thông tin ngành nghề"
         self.assertIn("- Nội dung báo cáo khảo sát thực địa thiếu thông tin ngành nghề\n",
                       (root / "corp-income-guidance.md").read_text(encoding="utf-8"))
