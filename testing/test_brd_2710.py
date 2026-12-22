@@ -376,10 +376,13 @@ class CicTableTest(unittest.TestCase):
         self.assertEqual(rows["Vietcombank"]["total"], 20 * M)          # not in Tổng dư nợ
         self.assertEqual(r["group"], "Good bureau")
 
-    def test_card_late_payment_blocks_good_bureau(self):
-        r = cic_metrics.compute([self.s10a(card_late_payment_3y=[{"lender": "VCB", "date": "05/2025"}])],
-                                AS_OF, revenue_prev_year=900 * M, business_type="thuong_mai")
-        self.assertEqual(r["group"], "Normal bureau")
+    def test_card_late_payment_no_longer_blocks_good_bureau(self):
+        # [22/12] Instruction: Good bureau bỏ điều kiện "không chậm thanh toán thẻ 3 năm"
+        with_late = cic_metrics.compute([self.s10a(card_late_payment_3y=[{"lender": "VCB", "date": "05/2025"}])],
+                                        AS_OF, revenue_prev_year=900 * M, business_type="thuong_mai")
+        without = cic_metrics.compute([self.s10a()], AS_OF, revenue_prev_year=900 * M, business_type="thuong_mai")
+        self.assertEqual(with_late["group"], without["group"])
+        self.assertEqual(with_late["group"], "Good bureau")
 
 
 class DebtTableTest(unittest.TestCase):

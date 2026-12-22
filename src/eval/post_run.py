@@ -447,7 +447,7 @@ def check_groups(run: dict) -> list[dict]:
                 "Sử dụng có điều kiện" if re.search(r"Đề xuất:?\**\s*Sử dụng có điều kiện", text) else
                 "Sử dụng" if re.search(r"Đề xuất:?\**\s*Sử dụng", text) else "")
     allowed = {"Bad corp": {"Không sử dụng"}, "Normal corp": {"Sử dụng có điều kiện"},
-               "Good corp": {"Sử dụng", "Sử dụng có điều kiện"}}.get(group.get("group"), set())
+               "Good corp": {"Sử dụng"}}.get(group.get("group"), set())          # [22/12] Good → Sử dụng
     if not decision:
         out.append(_row(G, "Đề xuất 5b theo nhóm DN", WARN, "không đọc được câu 'Đề xuất: …'", ", ".join(allowed),
                         "Ô LLM trống hoặc sai khung"))

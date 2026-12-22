@@ -344,16 +344,15 @@ def compute(records: list[dict[str, Any]], as_of: date | None = None) -> dict[st
         if vat_year and len(vat_year["months"]) == 12 and fig.get("net_revenue"):
             diff = vat_year["revenue"] / fig["net_revenue"] - 1
             if abs(diff) > VAT_BCTC_DIFF_ALERT:
-                # [Guidance 05/11] Bad finance chỉ khi vi phạm a–d (kiểm toán loại trừ, TS ≠ NV, cuối kỳ ≠
-                # đầu kỳ, LN chưa phân phối > LNST) — lệch DTT/VAT là cảnh báo, không phải trọng yếu.
-                other.append(f"{year}: DTT trên BCTC ({fmt(fig['net_revenue'])}) lệch {pct(diff)} so với doanh thu "
+                # [22/12] Instruction: DTT khác biệt lớn so với tờ khai VAT cùng kỳ → Bad finance ("lớn" = lệch > 20%).
+                material.append(f"{year}: DTT trên BCTC ({fmt(fig['net_revenue'])}) lệch {pct(diff)} so với doanh thu "
                                 f"tờ khai VAT cùng kỳ ({fmt(vat_year['revenue'])})")
         lntt = fig.get("profit_before_tax")
         if lntt and lntt > 0 and lnst is not None:
             rate = (lntt - lnst) / lntt
             if abs(rate - CIT_STANDARD_RATE) > CIT_TOLERANCE:
-                # Not "trọng yếu" on its own: some sectors / areas have legal tax incentives.
-                other.append(f"{year}: Thuế TNDN / LNTT = {pct(rate)} ≠ 20% — cần đánh giá lại "
+                # [22/12] Instruction: thuế TNDN / LNTT ≠ 20% → Bad finance (±2 điểm % cho làm tròn số).
+                material.append(f"{year}: Thuế TNDN / LNTT = {pct(rate)} ≠ 20% — cần đánh giá lại "
                              "(trừ ngành nghề/địa bàn được ưu đãi thuế)")
         # [Sửa 16/10] Kiểm tra đọc số: LN gộp phải = DTT − giá vốn; lệch → nghi đọc nhầm dòng/cột.
         dtt, cogs, gross = fig.get("net_revenue"), fig.get("cogs"), fig.get("gross_profit")
@@ -370,6 +369,13 @@ def compute(records: list[dict[str, Any]], as_of: date | None = None) -> dict[st
     cross = [f"Số liệu cuối kỳ năm trước ≠ đầu kỳ năm sau: {m}" for m in merged["cross_document"]]
     material += cross
     bs_texts += cross
+    # [22/12] Instruction: (DT BQ tháng năm N theo tờ khai VAT / DT BQ tháng năm N-1) − 1 < −20% → Bad finance.
+    # The 3b remark already shows this line (status below), so it is not printed a second time.
+    status_only: list[str] = []
+    if vat.get("monthly_growth") is not None and vat["monthly_growth"] < REVENUE_DROP_ALERT:
+        material.append(f"Doanh thu BQ tháng năm {vat['current_year']} (tờ khai VAT) giảm {pct(vat['monthly_growth'])} "
+                        "so với năm N-1 (< −20%)")
+        status_only.append(material[-1])
     other += [f"Khoản mục bất thường: {u}" for u in merged["unusual_items"]]
 
     # [TT] Nhận xét trạng thái tài chính — on the latest full year.
@@ -424,7 +430,7 @@ def compute(records: list[dict[str, Any]], as_of: date | None = None) -> dict[st
             "material_warnings": material, "other_warnings": other,
             # [BRD 29/10] split by table: a (balance sheet) / b (income statement, ratios)
             "bs_warnings": [w for w in material + other if w in bs_texts],
-            "pl_warnings": [w for w in material + other if w not in bs_texts],
+            "pl_warnings": [w for w in material + other if w not in bs_texts and w not in status_only],
             "warnings": material + other,               # kept for older callers (step log, Excel)
             "status_remarks": status, "group": group, "group_reason": reason}
 

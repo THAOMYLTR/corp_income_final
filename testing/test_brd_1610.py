@@ -55,11 +55,12 @@ class FinancialRulesTest(unittest.TestCase):
         r = fm.compute([fin("BCTC_2025.pdf", [bad, GOOD_2024])], AS_OF)
         self.assertTrue(any("LNST chưa phân phối" in w for w in r["material_warnings"]))
 
-    def test_cit_rate_off_20_percent_is_a_warning_not_material(self):
+    def test_cit_rate_off_20_percent_is_bad_finance(self):
+        # [22/12] Instruction: thuế TNDN / LNTT ≠ 20% thuộc Bad finance
         low_tax = dict(GOOD_2025, profit_after_tax=49 * M)    # tax 2%
         r = fm.compute([fin("BCTC_2025.pdf", [low_tax, GOOD_2024])], AS_OF)
-        self.assertTrue(any("Thuế TNDN" in w for w in r["other_warnings"]))
-        self.assertFalse(any("Thuế TNDN" in w for w in r["material_warnings"]))
+        self.assertTrue(any("Thuế TNDN" in w for w in r["material_warnings"]))
+        self.assertEqual(r["group"], "Bad finance")
 
     def test_status_remarks_segment_and_efficiency(self):
         weak = dict(GOOD_2025, other_income=15 * M, financial_income=5 * M, gross_profit=100 * M,
@@ -78,9 +79,9 @@ class FinancialRulesTest(unittest.TestCase):
         r = fm.compute(records, AS_OF)
         self.assertEqual(r["vat"]["current_year"], 2026)
         self.assertIn("đến tháng 09/2026 là 900 triệu đồng, bằng 100,0% doanh thu năm 2025", r["vat"]["text"])
-        # 2025: VAT 400 vs BCTC 900 → -55,6% → [Guidance 05/11] a warning, not Bad finance (only a–d are)
-        self.assertFalse(any("tờ khai VAT cùng kỳ" in w for w in r["material_warnings"]))
-        self.assertTrue(any("tờ khai VAT cùng kỳ" in w for w in r["warnings"]))
+        # 2025: VAT 400 vs BCTC 900 → -55,6% → [22/12] Instruction: DTT khác biệt lớn so với tờ khai VAT → Bad finance
+        self.assertTrue(any("tờ khai VAT cùng kỳ" in w for w in r["material_warnings"]))
+        self.assertEqual(r["group"], "Bad finance")
 
     def test_income_formula(self):
         r = fm.compute([fin("BCTC_2025.pdf", [dict(GOOD_2025, financial_income=5 * M, other_income=3 * M,

@@ -112,7 +112,8 @@ def assess_credit(llm: Any, evidence: dict[str, Any], corp_group: str) -> tuple[
     """One call that decides the "so what" before any cell is written.
 
     The decision cannot contradict the code's corp group: Bad corp is always
-    "Không sử dụng", Normal corp is never plain "Sử dụng" (at most "có điều kiện").
+    "Không sử dụng", Normal corp is never plain "Sử dụng" (at most "có điều kiện"),
+    [22/12] Good corp is always "Sử dụng" (Instruction 22/12: Good Corp → "Sử dụng").
     """
 
     if llm is None:
@@ -129,6 +130,8 @@ def assess_credit(llm: Any, evidence: dict[str, Any], corp_group: str) -> tuple[
         forced = "Không sử dụng"
     elif corp_group == "Normal corp" and decision == "Sử dụng":
         forced = "Sử dụng có điều kiện"
+    elif corp_group == "Good corp" and decision != "Sử dụng":
+        forced = "Sử dụng"
     elif decision not in DECISIONS:
         forced = "Sử dụng có điều kiện" if corp_group != "Bad corp" else "Không sử dụng"
     if forced:

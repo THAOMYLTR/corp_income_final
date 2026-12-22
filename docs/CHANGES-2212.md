@@ -51,3 +51,22 @@ Test cập nhật theo nội dung mới: `testing/test_guidance_0712.py` (danh s
 Còn chờ quyết định (không sửa): Bad corp dòng **Tham khảo** lợi tức; ghi "đi thuê / sở hữu" sau địa chỉ; Good corp luôn
 "Sử dụng" (Instruction mới bỏ "khi không còn rủi ro trung bình trở lên"); DTT lệch sao kê (cảnh báo thật hay chưa kiểm tra);
 các mục code ở bảng trên.
+
+## Code chỉnh theo Instruction 22/12 (14:36)
+
+| # | Mục | Đã sửa | File |
+|---|---|---|---|
+| 1 | CIC hợp lệ | 30 ngày (trước 31) | `cic_metrics.py` (`MAX_REPORT_AGE_DAYS`), `src/eval/coverage.py` |
+| 2 | Bad bureau | nợ xấu trong 5 năm (trước 24 tháng) hoặc nợ cần chú ý 12 tháng | `cic_metrics.py` |
+| 3 | Good bureau | bỏ điều kiện "không chậm thanh toán thẻ 3 năm" (vẫn đọc từ CIC, không dùng để phân nhóm) | `cic_metrics.py` |
+| 4 | Bad finance | thêm: DTT lệch tờ khai VAT cùng kỳ > 20% (năm đủ 12 tháng); thuế TNDN / LNTT ≠ 20% (± 2 điểm % cho làm tròn); DT BQ tháng năm N (VAT) giảm > 20% so với N-1 (in một lần ở nhận xét 3b) | `financial_metrics.py` |
+| 5 | DTT lệch sao kê / phần mềm bán hàng | CHƯA làm: hệ thống chưa trích xuất doanh thu từ sao kê / phần mềm bán hàng. Prompt dặn LLM không tự nêu | — |
+| 7 | 1b tỷ lệ góp vốn | ưu tiên Báo cáo khảo sát thực địa → Sổ cổ đông / DS thành viên → Điều lệ → ĐKKD…; TNHH MTV / DNTN giữ ĐKKD trước (chủ sở hữu 100%) | `legal_checks.py` (`_MEMBER_DOC_PRIORITY`, `_SOLE_OWNER_DOC_PRIORITY`) |
+| 8 | Cảnh báo pháp lý | đúng danh sách Instruction: chưa xác định KH vay; không hoạt động theo tra cứu MST / theo thực địa; MST không đồng nhất; thay đổi NĐDPL / thành viên 12 tháng; thành viên / tỷ lệ góp vốn không đồng nhất giữa Điều lệ, Sổ cổ đông, thực địa (mới: so cả tỷ lệ; chỉ so 3 loại văn bản này); tổng ≠ 100%. Bỏ khỏi ô: lệch tên / TSC / NĐDPL / năm thành lập, "chưa có kết quả tra cứu", thiếu tỷ lệ, tổng vốn góp ≠ vốn điều lệ, danh sách AML/WL/BL | `legal_checks.py` (`pct_mismatch`, `MEMBER_COMPARE_TYPES`), `appendix_context.py` (`LEGAL_WARNING_CODES`, `_members_differ`) |
+| 10 | Địa chỉ | chỉ ghi địa chỉ, không ghi thuê / sở hữu | `corp-income-cell-specs.md` |
+| 11 | Bad Corp | chỉ "Không sử dụng" + cơ sở; bỏ dòng lợi tức tham khảo (10/12) | `appendix_context.py` (`income_block`), `cell-specs`, `report_writer.md` |
+| — | Good Corp | luôn "Sử dụng" (code ép như Bad / Normal); eval chỉ chấp nhận "Sử dụng" | `report_writer.py` (`assess_credit`), `credit_assessment.md`, `report_writer.md`, `cell-specs`, `src/eval/post_run.py` |
+| 12 | Biến động DT | giữ "− 1" (dòng "mỗi cột … − 1" và Good finance "> 0%" của Instruction) | — |
+
+Test: `testing/test_instruction_2212.py` (mới); cập nhật `test_display_1311.py` (thứ tự văn bản cổ đông), `test_brd_1610.py`
+(thuế, VAT → Bad finance), `test_brd_2710.py` (thẻ không chặn Good bureau), `test_cic_income_1012.py` (Bad corp không còn tham khảo).

@@ -19,9 +19,9 @@ CÁCH NGHĨ (làm lần lượt):
      GUIDANCE mục 5: DN không hoạt động theo tra cứu thuế hoặc theo thẩm định thực tế, mã số thuế không
      đồng nhất giữa các chứng từ, thành lập < 12 tháng tính từ ngày đăng ký lần đầu, Bad finance,
      Bad bureau), hoặc có rủi ro cao không có biện pháp giảm thiểu.
-   - "Sử dụng có điều kiện" — Normal corp, hoặc còn rủi ro trung bình / thiếu hồ sơ quan
-     trọng; nêu rõ điều kiện (bổ sung tài liệu gì, xác minh gì, trước khi giải ngân).
-   - "Sử dụng" — Good corp và không có rủi ro trung bình trở lên chưa được giảm thiểu.
+   - "Sử dụng có điều kiện" — Normal corp (còn rủi ro trung bình / thiếu hồ sơ quan trọng thì nêu rõ
+     điều kiện: bổ sung tài liệu gì, xác minh gì, trước khi giải ngân).
+   - "Sử dụng" — Good corp (Instruction 22/12: Good Corp → "Sử dụng").
 5. Nêu giá trị thu nhập ghi nhận (từ "thu_nhap_ghi_nhan", KHÔNG tự tính) và mức tin cậy
    của con số đó (đủ / thiếu thành phần nào).
 

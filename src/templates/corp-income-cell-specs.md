@@ -26,18 +26,15 @@ Diễn giải chi tiết: <sản phẩm / dịch vụ chính, quy mô — dướ
   báo cáo thực địa không có thông tin thì ghi "—".
 
 ## TruSoChinh
-Địa chỉ trụ sở chính + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định đi thuê hay sở hữu)".
+Chỉ ghi địa chỉ trụ sở chính — KHÔNG ghi thêm tình trạng thuê hay sở hữu.
 - Ưu tiên địa chỉ trong báo cáo khảo sát thực địa; không có thì dùng "dia_chi_tsc_tren_dkkd".
-- Đi thuê hay sở hữu: đọc hợp đồng thuê, GCN QSDĐ nếu có; không có tài liệu thì ghi "(chưa xác định đi thuê hay sở hữu)" — KHÔNG ghi tắt "(chưa xác định)" vì dễ hiểu nhầm là địa chỉ chưa xác định.
 - Không ghi cảnh báo trong ô này (cảnh báo địa chỉ thuộc ô NhanXetHDKD). Không có địa chỉ nào: "Chưa có thông tin trong hồ sơ".
 
 ## NhaXuong
-Địa chỉ nhà xưởng + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định đi thuê hay sở hữu)",
-ưu tiên báo cáo khảo sát thực địa. Hồ sơ không có nhà xưởng thì ghi đúng "—" (hệ thống tự ẩn dòng).
+Chỉ ghi địa chỉ nhà xưởng (không ghi thuê hay sở hữu), ưu tiên báo cáo khảo sát thực địa. Hồ sơ không có nhà xưởng thì ghi đúng "—" (hệ thống tự ẩn dòng).
 
 ## KhoHang
-Địa chỉ kho hàng + "(đi thuê / thuộc sở hữu của thành viên góp vốn / thuộc sở hữu của doanh nghiệp / chưa xác định đi thuê hay sở hữu)",
-ưu tiên báo cáo khảo sát thực địa. Hồ sơ không có kho hàng thì ghi đúng "—" (hệ thống tự ẩn dòng).
+Chỉ ghi địa chỉ kho hàng (không ghi thuê hay sở hữu), ưu tiên báo cáo khảo sát thực địa. Hồ sơ không có kho hàng thì ghi đúng "—" (hệ thống tự ẩn dòng).
 
 ## NhanXetHDKD
 Dòng "Cảnh báo HĐKD" dưới bảng mục 2 — CHỈ ghi các cảnh báo trong danh sách dưới đây (Instruction mục 2, ô Cảnh báo HĐKD),
@@ -62,14 +59,12 @@ Không có cảnh báo nào thì ghi đúng "—" (hệ thống tự ẩn dòng)
 ## KetLuanNguonThuDoanhNghiep
 NGẮN GỌN — tối đa ~90 từ, KHÔNG ghi nguồn / tên file. Dùng đúng "quyet_dinh" của "danh_gia_tin_dung" và nhóm trong
 "phan_nhom_doanh_nghiep" (KHÔNG tự phân nhóm lại): Bad corp → Không sử dụng (không dự phóng); Normal corp → tối đa
-Sử dụng có điều kiện; Good corp và không còn rủi ro trung bình trở lên → Sử dụng. Viết đúng khung, bỏ phần không có nội dung:
+Sử dụng có điều kiện; Good corp → Sử dụng. Viết đúng khung, bỏ phần không có nội dung:
 **Đề xuất: <Sử dụng / Sử dụng có điều kiện / Không sử dụng> nguồn thu doanh nghiệp để đánh giá năng lực trả nợ lần này.**
 **Lý do:** tối đa 3 gạch đầu dòng, mỗi dòng dưới 20 từ, có số liệu — nêu cơ sở pháp lý, tài chính, tín dụng (và PAKD có
 cơ sở hay không, nếu có PAKD). Bad corp: nêu đúng tiêu chí trong "phan_nhom_doanh_nghiep" (DN không hoạt động theo tra cứu
 thuế; mã số thuế không đồng nhất giữa các chứng từ; thành lập < 12 tháng tính từ ngày đăng ký lần đầu; DN không hoạt động theo
 thẩm định thực tế; Bad finance; Bad bureau).
-**Tham khảo:** (CHỈ Bad corp, khi "thu_nhap_ghi_nhan.gia_tri_trieu_dong" có số) một dòng: "Lợi tức / cổ tức tối đa có thể chia
-cho KH theo số liệu lịch sử: <gia_tri_trieu_dong> triệu đồng — không dùng để đánh giá năng lực trả nợ lần này."
 **Điều kiện:** (chỉ khi "Sử dụng có điều kiện") tối đa 2 gạch đầu dòng — việc phải hoàn tất trước giải ngân.
 **Hồ sơ cần bổ sung:** (chỉ khi thiếu tài liệu quan trọng) tối đa 2 gạch đầu dòng, cụ thể, làm được ngay.
-Không nhắc lại công thức / giá trị thu nhập — hệ thống in ngay bên dưới (trừ dòng **Tham khảo** của Bad corp, chỉ ghi giá trị).
+Không nhắc lại công thức / giá trị thu nhập — hệ thống in ngay bên dưới.

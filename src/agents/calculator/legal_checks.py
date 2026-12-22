@@ -541,7 +541,15 @@ def check_legal_basic(records, as_of: date, watchlist) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # Item 2 — Cổ đông, thành viên góp vốn
 # --------------------------------------------------------------------------- #
-_MEMBER_DOC_PRIORITY = ("so_dang_ky_co_dong", "gcn_dkdn", "tra_cuu_dkdn", "dieu_le", "quyet_dinh_bo_nhiem", "chuyen_nhuong_von")
+# [22/12] Instruction 1b: họ tên, tỷ lệ góp vốn — ưu tiên Báo cáo khảo sát thực địa, sau đó Sổ cổ đông / Sổ chứng nhận
+# lưu ký / Danh sách thành viên góp vốn, rồi Điều lệ. ĐKKD / tra cứu / văn bản khác đứng sau.
+_MEMBER_DOC_PRIORITY = ("bao_cao_thuc_dia_phap_ly", "bao_cao_thuc_dia", "so_dang_ky_co_dong", "dieu_le",
+                        "gcn_dkdn", "tra_cuu_dkdn", "quyet_dinh_bo_nhiem", "chuyen_nhuong_von", "du_lieu_noi_bo")
+# [22/12] Văn bản dùng để đối chiếu thành viên / tỷ lệ góp vốn (Instruction mục 1, "Cảnh báo khi").
+MEMBER_COMPARE_TYPES = ("dieu_le", "so_dang_ky_co_dong", "bao_cao_thuc_dia_phap_ly", "bao_cao_thuc_dia")
+# TNHH MTV / DNTN: chủ sở hữu / chủ DN ghi trên ĐKKD sở hữu 100% (Instruction 1b) → ĐKKD trước.
+_SOLE_OWNER_DOC_PRIORITY = ("gcn_dkdn", "tra_cuu_dkdn", "so_dang_ky_co_dong", "dieu_le", "bao_cao_thuc_dia_phap_ly",
+                            "bao_cao_thuc_dia", "quyet_dinh_bo_nhiem", "chuyen_nhuong_von", "du_lieu_noi_bo")
 
 
 def _has_stake(member: dict) -> bool:
@@ -569,7 +577,7 @@ def _primary_member_record(recs, keep_priority: bool = False):
     with_members = [r for r in recs if r["data"].get("members")]
     if not with_members:
         return None
-    order = {t: i for i, t in enumerate(_MEMBER_DOC_PRIORITY)}
+    order = {t: i for i, t in enumerate(_SOLE_OWNER_DOC_PRIORITY if keep_priority else _MEMBER_DOC_PRIORITY)}
     return min(
         with_members,
         key=lambda r: (
@@ -699,9 +707,11 @@ def check_shareholders(records, as_of: date, watchlist, borrower_names: list[str
             add("capital_sum_mismatch", "warning",
                 f"Tổng vốn góp {fmt_money(sum(capitals))} ≠ vốn điều lệ {fmt_money(charter)}", [_cite(primary)])
 
-    # Member lists across sources.
+    # Member lists across sources. [22/12] Instruction: so giữa Điều lệ, Sổ cổ đông / DS thành viên và Báo cáo
+    # khảo sát thực địa (ĐKKD CTCP chỉ in người đại diện → không dùng để so danh sách).
+    compared = [r for r in recs if r.get("document_type") in MEMBER_COMPARE_TYPES]
     member_sets: dict[frozenset, list[str]] = {}
-    for record in recs:
+    for record in compared:
         names = frozenset(norm_person(m.get("name")) for m in record["data"].get("members") or []
                           if isinstance(m, dict)) - {""}
         if names:
@@ -715,6 +725,23 @@ def check_shareholders(records, as_of: date, watchlist, borrower_names: list[str
             if missing or extra:
                 evidence.append(f"{', '.join(cites)}: thiếu {sorted(missing) or '—'}, thêm {sorted(extra) or '—'}")
         add("member_mismatch", "warning", "Danh sách thành viên/cổ đông không khớp giữa các nguồn", evidence)
+
+    # [22/12] Tỷ lệ góp vốn của cùng một người khác nhau giữa Điều lệ, Sổ cổ đông và Báo cáo khảo sát thực địa.
+    by_person: dict[str, dict[float, list[str]]] = {}
+    shown_name: dict[str, str] = {}
+    for record in compared:
+        for member in record["data"].get("members") or []:
+            if not isinstance(member, dict):
+                continue
+            key, pct = norm_person(member.get("name")), parse_pct(member.get("ownership_pct"))
+            if key and pct is not None:
+                by_person.setdefault(key, {}).setdefault(round(pct, 2), []).append(_cite(record))
+                shown_name.setdefault(key, str(member.get("name")))
+    pct_diff = [f"{shown_name[k]}: " + " ≠ ".join(f"{p:g}% ({', '.join(c)})" for p, c in sorted(v.items()))
+                for k, v in by_person.items() if len(v) > 1]
+    if pct_diff:
+        add("pct_mismatch", "warning", "Tỷ lệ góp vốn không đồng nhất giữa Điều lệ, Sổ cổ đông và Báo cáo khảo sát "
+            "thực địa", pct_diff)
 
     # Transfers / ownership changes in the last 12 months.
     recent = []

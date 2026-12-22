@@ -212,7 +212,7 @@ def _section_cic(run: dict, ext: dict) -> list[dict]:
     if not cic.get("available"):
         if _values(ext.get("cic", {}), "lenders"):
             out.append(_item(S, "Bản tin CIC", True, "Không có thông tin CIC" not in part, None,
-                             "Có file CIC nhưng code không dùng (vd tra cứu > 31 ngày) — xem cic.warnings"))
+                             "Có file CIC nhưng code không dùng (vd tra cứu > 30 ngày) — xem cic.warnings"))
         return out
     for lender in cic.get("lenders") or []:
         total = lender.get("total")

@@ -22,8 +22,8 @@ from src.agents.calculator.legal_checks import parse_date
 from src.agents.calculator import banks
 from src.utils.common import normalize_text
 
-MAX_REPORT_AGE_DAYS = 31                   # [NG] "trong 1 tháng"
-BAD_DEBT_LOOKBACK_DAYS = 730               # [NB] chính sách TCB: không nợ xấu 24 tháng
+MAX_REPORT_AGE_DAYS = 30                   # [22/12] "trong 1 tháng (30 ngày)"
+BAD_DEBT_LOOKBACK_DAYS = 5 * 365 + 1       # [22/12] Bad bureau: nợ xấu trong 5 năm (trước: 24 tháng)
 SPECIAL_MENTION_LOOKBACK_DAYS = 366        # [NB] không nợ cần chú ý 12 tháng
 # [NB] Good bureau: dư nợ BQ 12 tháng / doanh thu BQ tháng không vượt ngưỡng theo loại hình.
 DEBT_TO_MONTHLY_REVENUE_LIMIT = {
@@ -190,12 +190,14 @@ def compute(records: list[dict[str, Any]], as_of: date, revenue_prev_year: float
     elif bad_recent or special_recent:
         group = "Bad bureau"
         reason = ("Hit tiêu chí chính sách TCB: "
-                  + "; ".join(x for x in (f"{len(bad_recent)} khoản nợ xấu trong 24 tháng" if bad_recent else "",
+                  + "; ".join(x for x in (f"{len(bad_recent)} khoản nợ xấu trong 5 năm" if bad_recent else "",
                                           f"{len(special_recent)} khoản nợ cần chú ý trong 12 tháng"
                                           if special_recent else "") if x))
-    elif not bad and not card_late and leverage is not None and leverage <= limit:
+    elif leverage is not None and leverage <= limit:
+        # [22/12] Good bureau: không nợ cần chú ý 12 tháng, không nợ xấu 5 năm (đã loại ở Bad bureau) và dư nợ BQ
+        # 12 tháng / DT BQ tháng ≤ ngưỡng — bỏ điều kiện "không chậm thanh toán thẻ 3 năm".
         group = "Good bureau"
-        reason = (f"Không chậm thanh toán thẻ 3 năm, không nợ xấu 5 năm; dư nợ BQ 12 tháng / DT BQ tháng = "
+        reason = (f"Không nợ cần chú ý 12 tháng, không nợ xấu 5 năm; dư nợ BQ 12 tháng / DT BQ tháng = "
                   f"{leverage:.1f} ≤ {limit}"
                   + ("" if business_type else " (loại hình chưa xác định, dùng ngưỡng 6)")).replace(".", ",")
     else:
@@ -204,7 +206,7 @@ def compute(records: list[dict[str, Any]], as_of: date, revenue_prev_year: float
             f" (dư nợ BQ 12 tháng / DT BQ tháng = {leverage:.1f}, ngưỡng {limit})".replace(".", ",")
             if leverage is not None else " (thiếu diễn biến dư nợ 12 tháng hoặc doanh thu năm N-1)")
     if group == "Good bureau" and avg_balance == 0:
-        reason = "Không chậm thanh toán thẻ 3 năm, không nợ xấu 5 năm; không có dư nợ tại TCTD (dư nợ BQ 12 tháng = 0)"
+        reason = "Không nợ cần chú ý 12 tháng, không nợ xấu 5 năm; không có dư nợ tại TCTD (dư nợ BQ 12 tháng = 0)"
     return {"available": True, "group": group, "group_reason": reason, "warnings": warnings, "validity": validity,
             "rows": rows, "lenders": list(by_lender.values()), "card_late": card_late, "monthly": monthly,
             "query_dates": "; ".join(dates), "special_mention": special, "bad_debt": bad,

@@ -67,7 +67,8 @@ class Update1311Test(unittest.TestCase):
         recs[1]["data"]["members"].append({"name": "Nguyễn Văn X", "capital_amount": 5})
         recs[2]["data"]["members"] = [{"name": "Phan Quang Điện", "ownership_pct": "1%"}]
         members = legal_checks.run_all_checks(recs, AS_OF)[2]["summary"]["members"]
-        self.assertEqual({m["name"]: m["ownership_pct"] for m in members}["PHAN QUANG ĐIỀN"], 1.0)
+        # [22/12] Instruction 1b: Điều lệ đứng trước ĐKKD → văn bản chính là Điều lệ
+        self.assertEqual({m["name"]: m["ownership_pct"] for m in members}, {"Phan Quang Điện": 1.0})
 
     def test_legal_reps_drop_titles_and_ocr_duplicates(self):
         reps = legal_checks.run_all_checks(records(), AS_OF)[3]["summary"]["legal_representatives"]
@@ -136,8 +137,9 @@ class Tighten1311Test(unittest.TestCase):
                 self.rec("shareholders", "dieu_le", {"members": [
                     {"name": "Nguyễn Văn A", "ownership_pct": 50}, {"name": "Trần Văn B", "ownership_pct": 50}]})]
         members = self.run_items(recs)[2]["summary"]["members"]
-        self.assertEqual(members[0]["ownership_pct"], 60.0)                  # vẫn lấy ĐKKD như cũ
-        self.assertIn("gcn_dkdn.pdf", members[0]["source"])
+        # [22/12] Instruction 1b: thực địa → Sổ cổ đông / DS thành viên → Điều lệ; ĐKKD đứng sau Điều lệ
+        self.assertEqual(members[0]["ownership_pct"], 50.0)
+        self.assertIn("dieu_le.pdf", members[0]["source"])
 
     def test_newer_dkkd_without_ratios_warns_when_older_charter_is_used(self):
         recs = [self.rec("shareholders", "gcn_dkdn", {"members": [{"name": "Lê Văn C"}]}, date_="01/03/2025"),
@@ -146,7 +148,8 @@ class Tighten1311Test(unittest.TestCase):
         items = self.run_items(recs)
         self.assertEqual(items[2]["summary"]["members"][0]["name"], "Nguyễn Văn A")
         codes = {f["code"]: f["severity"] for f in items[2]["findings"]}
-        self.assertEqual(codes.get("members_from_older_doc"), "warning")
+        # [22/12] Điều lệ đứng trước ĐKKD → Điều lệ là văn bản chính theo thứ tự, không "bỏ qua" ĐKKD
+        self.assertNotIn("members_from_older_doc", codes)
 
     def test_no_warning_when_the_used_document_is_newer(self):
         recs = [self.rec("shareholders", "gcn_dkdn", {"members": [{"name": "Lê Văn C"}]}, date_="01/03/2020"),
@@ -161,7 +164,8 @@ class Tighten1311Test(unittest.TestCase):
                 self.rec("shareholders", "dieu_le", {"members": [{"name": "Trần Văn B", "ownership_pct": 40}]},
                          date_="22/08/2016")]
         pct = {m["name"]: m["ownership_pct"] for m in self.run_items(recs)[2]["summary"]["members"]}
-        self.assertIsNone(pct["Trần Văn B"])
+        # [22/12] Điều lệ đứng trước ĐKKD → tỷ lệ theo Điều lệ
+        self.assertEqual(pct, {"Trần Văn B": 40.0})
 
     def test_single_owner_company_keeps_the_dkkd_owner(self):
         recs = [self.rec("legal_basic", "gcn_dkdn", {"company_name": "CÔNG TY TNHH MỘT THÀNH VIÊN ABC"}),

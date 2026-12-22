@@ -73,14 +73,14 @@ class BadCorpReference1012Test(unittest.TestCase):
                   "warnings": ["Bad corp — không thực hiện đánh giá dự phóng"]}
         text = income_block(corp, income)
         self.assertIn("Không sử dụng nguồn thu doanh nghiệp", text)
-        self.assertIn("Tham khảo", text)
-        self.assertIn("Lợi tức / cổ tức tối đa chia được cho KHCN", text)
-        self.assertNotIn("⚠ Bad corp", text)
+        # [22/12] Instruction: Bad Corp chỉ "Không khuyến nghị sử dụng" — bỏ dòng lợi tức tham khảo (10/12)
+        self.assertNotIn("Tham khảo", text)
+        self.assertNotIn("Lợi tức / cổ tức tối đa chia được cho KHCN", text)
 
     def test_rules_mention_reference(self):
         specs = (ROOT / "src" / "templates" / "corp-income-cell-specs.md").read_text(encoding="utf-8")
         guide = (ROOT / "src" / "templates" / "corp-income-guidance.md").read_text(encoding="utf-8")
-        self.assertIn("**Tham khảo:** (CHỈ Bad corp", specs)
+        self.assertNotIn("**Tham khảo:**", specs)                        # [22/12] bỏ
         self.assertIn("tỷ giá 26000 VND", guide)
         self.assertIn("mã tài sản phân biệt", guide)
 

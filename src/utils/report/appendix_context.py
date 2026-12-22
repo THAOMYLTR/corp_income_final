@@ -40,9 +40,10 @@ LEGAL_DOC_PRIORITY = ("gcn_dkdn", "dieu_le", "so_dang_ky_co_dong", "bao_cao_thuc
                       "bao_cao_thuc_dia_phap_ly")
 NOT_OPERATING = ("tam_ngung", "ngung_hoat_dong", "giai_the", "pha_san")
 NOT_OPERATING_LABELS = ("Tạm ngừng hoạt động", "Ngừng hoạt động", "Giải thể", "Phá sản")
-# Finding codes (legal_checks.py) that mean "thông tin pháp lý không phù hợp".
-LEGAL_MISMATCH_CODES = ("tax_code_mismatch", "name_mismatch", "address_mismatch",
-                        "establishment_mismatch", "rep_mismatch")          # cảnh báo 1b
+# [22/12] Ô "Cảnh báo pháp lý" — mã cảnh báo theo đúng danh sách của Instruction, theo thứ tự in.
+LEGAL_WARNING_CODES = ("status_not_active", "site_not_operating", "tax_code_mismatch", "rep_changed_12m",
+                       "transfer_12m", "borrower_new_member", "member_mismatch", "pct_mismatch",
+                       "ownership_not_100")
 # [17/11] Bad corp: chỉ "mã số thuế không đồng nhất giữa các chứng từ"
 BAD_CORP_MISMATCH_CODES = ("tax_code_mismatch",)
 
@@ -106,6 +107,39 @@ def _doc_short(record: dict) -> str:
     kind = record.get("document_type") or ""
     doc = get_type(kind)
     return DOC_SHORT.get(kind) or (doc.short_label if doc else "") or record.get("document") or "?"
+
+
+def _members_differ(records: list[dict], by_pct: bool) -> str:
+    """[22/12] Thành viên / tỷ lệ góp vốn khác nhau giữa Điều lệ, Sổ cổ đông, thực địa — tên loại hồ sơ, không tên file.
+
+    by_pct: 'Nguyễn A: 60% (Điều lệ) ≠ 55% (Báo cáo thực địa)'; otherwise 'Sổ cổ đông thiếu Trần B'.
+    """
+
+    from src.agents.calculator.legal_checks import MEMBER_COMPARE_TYPES, norm_person, parse_pct
+
+    docs: dict[str, dict[str, tuple[str, float | None]]] = {}
+    for record in records:
+        if record.get("pass") != "shareholders" or record.get("document_type") not in MEMBER_COMPARE_TYPES:
+            continue
+        label = DOC_SHORT.get(record.get("document_type"), record.get("document_type"))
+        for member in record["data"].get("members") or []:
+            if isinstance(member, dict) and norm_person(member.get("name")):
+                docs.setdefault(label, {})[norm_person(member.get("name"))] = (
+                    str(member.get("name")), parse_pct(member.get("ownership_pct")))
+    if by_pct:
+        people: dict[str, dict[float, list[str]]] = {}
+        names: dict[str, str] = {}
+        for label, members in docs.items():
+            for key, (name, pct) in members.items():
+                if pct is not None:
+                    people.setdefault(key, {}).setdefault(round(pct, 2), []).append(label)
+                    names.setdefault(key, name)
+        return "; ".join(f"{names[k]}: " + " ≠ ".join(f"{p:g}% ({', '.join(sorted(set(l)))})".replace(".", ",")
+                                                      for p, l in sorted(v.items()))
+                         for k, v in people.items() if len(v) > 1)
+    everyone = {k: n for members in docs.values() for k, (n, _) in members.items()}
+    return "; ".join(f"{label} thiếu {', '.join(everyone[k] for k in sorted(set(everyone) - set(members)))}"
+                     for label, members in docs.items() if set(everyone) - set(members))
 
 
 def _where_differs(records: list[dict], code: str) -> str:
@@ -310,8 +344,8 @@ def corp_group(items: dict, financials: dict, cic: dict, as_of: date,
     bad: list[str] = []
     if "status_not_active" in codes:
         bad.append("Pháp lý: " + codes["status_not_active"]["message"])
-    # [17/11] chỉ mã số thuế không đồng nhất giữa các chứng từ → Bad corp; lệch tên, TSC, NĐDPL,
-    # ngày thành lập chỉ cảnh báo ở 1b
+    # [17/11] chỉ mã số thuế không đồng nhất giữa các chứng từ → Bad corp. [22/12] Lệch tên, TSC, NĐDPL,
+    # ngày thành lập không còn trong danh sách Cảnh báo pháp lý của Instruction (vẫn có trong dữ liệu cho LLM).
     for code in BAD_CORP_MISMATCH_CODES:
         if code in codes:
             bad.append("Pháp lý: " + codes[code]["message"])
@@ -489,22 +523,22 @@ def build_appendix_context(result: dict[str, Any], records: list[dict[str, Any]]
         ctx["RowsThanhVien"] += "\n\n_(*) Người đứng ra vay._"
 
     # ---- Cảnh báo pháp lý: shown only when there is one (no file names, no folders) ----
+    # [22/12] Đúng danh sách "Cảnh báo pháp lý" của Instruction: chưa xác định KH vay; không hoạt động theo tra cứu
+    # MST / theo thực địa; MST không đồng nhất; thay đổi NĐDPL / thành viên góp vốn 12 tháng; thành viên, tỷ lệ góp
+    # vốn không đồng nhất giữa Điều lệ, Sổ cổ đông, thực địa; tổng tỷ lệ ≠ 100%.
     warn = []
     if not borrower_names:
         warn.append("Chưa xác định được KH cá nhân vay vốn trong hồ sơ vay vốn — kiểm tra lại hoặc khai báo "
                     "BORROWER_NAMES")
-    for c in LEGAL_MISMATCH_CODES:
-        if c in codes:
-            where = _where_differs(records, c)
-            warn.append(codes[c]["message"] + (f": {where}" if where else ""))
-    warn += [codes[c]["message"] for c in ("status_not_active", "status_unknown") if c in codes]
-    warn += [f["message"] for f in items[2]["findings"]
-             if f["code"] in ("ownership_not_100", "ownership_incomplete", "capital_sum_mismatch",
-                              "members_from_older_doc")]
-    listed = {*LEGAL_MISMATCH_CODES, "status_not_active", "status_unknown",
-              "ownership_not_100", "ownership_incomplete", "capital_sum_mismatch", "members_from_older_doc"}
-    warn += [f["message"] for n in (1, 2, 3) for f in items[n]["findings"]
-             if f["severity"] == "alert" and f["code"] not in listed and f["message"] not in warn]
+    by_code = {f["code"]: f for n in (1, 2, 3) for f in items[n]["findings"]}
+    for code in LEGAL_WARNING_CODES:
+        finding = by_code.get(code)
+        if not finding:
+            continue
+        where = (_where_differs(records, code) if code == "tax_code_mismatch"
+                 else _members_differ(records, by_pct=code == "pct_mismatch")
+                 if code in ("member_mismatch", "pct_mismatch") else "")
+        warn.append(finding["message"] + (f": {where}" if where else ""))
     ctx["CanhBaoPhapLy"] = ("**Cảnh báo pháp lý:**\n\n" + "\n".join(f"- {w}" for w in warn)) if warn else ""
 
     # ---- 2. Mô hình HĐKD ------------------------------------------------------------
@@ -711,11 +745,11 @@ def income_block(corp: dict[str, Any], income: dict[str, Any]) -> str:
     if corp["group"] == "Bad corp":
         lines += ["Không sử dụng nguồn thu doanh nghiệp, không thực hiện đánh giá dự phóng. Cơ sở:"]
         lines += [f"- {r}" for r in corp["bad_reasons"]]
-        # [10/12] vẫn tính lợi tức / cổ tức tối đa chia được cho KH (số liệu lịch sử) — chỉ để tham khảo
-        lines += ["", "_Tham khảo — lợi tức / cổ tức tối đa có thể chia cho KH theo số liệu lịch sử "
-                      "(không dùng để đánh giá năng lực trả nợ lần này):_", ""]
+        # [22/12] Instruction: Bad Corp "Không khuyến nghị sử dụng nguồn thu doanh nghiệp" — không in giá trị
+        # (bỏ dòng lợi tức tham khảo của 10/12).
+        return "\n".join(lines)
     year = income.get("year") or "N-1"
-    proj = None if corp["group"] == "Bad corp" else income.get("projection")
+    proj = income.get("projection")
     if proj:
         k = f" × {proj['growth_factor']:g}".replace(".", ",") if proj["growth_factor"] != 1 else ""
         lines += [
@@ -740,7 +774,7 @@ def income_block(corp: dict[str, Any], income: dict[str, Any]) -> str:
         lines += [
             f"- LNST hợp lý của doanh nghiệp = LNST {year} − DT tài chính − Thu nhập khác = "
             f"{fm.fmt(income['lnst'])} − {fm.fmt(income['financial_income'] or 0)} − "
-            f"{fm.fmt(income['other_income'] or 0)} = **{fm.fmt(income['historical_lnst'] if corp['group'] == 'Bad corp' else income['reasonable_lnst'])}** triệu đồng",
+            f"{fm.fmt(income['other_income'] or 0)} = **{fm.fmt(income['reasonable_lnst'])}** triệu đồng",
         ]
     lines += [
         f"- LNST sử dụng để trả nghĩa vụ TDH doanh nghiệp = Nghĩa vụ trả gốc TDH hằng năm − Khấu hao trong năm = "
@@ -751,8 +785,7 @@ def income_block(corp: dict[str, Any], income: dict[str, Any]) -> str:
            + f"{income['ownership_pct']:g}%".replace(".", ",") + f" = **{fm.fmt(income['value'])}** triệu đồng"
            if income["value"] is not None else ": chưa tính được"),
     ]
-    lines += [f"- ⚠ {w}" for w in income.get("warnings") or []
-              if not (corp["group"] == "Bad corp" and "Bad corp" in w)]
+    lines += [f"- ⚠ {w}" for w in income.get("warnings") or []]
     if income["missing"]:
         lines.append(f"- Thiếu dữ liệu: {'; '.join(income['missing'])}")
     return "\n".join(lines)
