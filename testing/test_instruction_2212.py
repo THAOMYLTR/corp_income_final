@@ -44,11 +44,18 @@ class BadFinance2212Test(unittest.TestCase):
         self.assertTrue(any("tờ khai VAT) giảm" in w for w in r["material_warnings"]))
         self.assertFalse(any("tờ khai VAT) giảm" in w for w in r["pl_warnings"]))     # đã có ở nhận xét 3b
 
+    def test_instruction_bad_finance_has_no_tax_line(self):
+        from src.agents.report_writer import load_guidance
+        text = load_guidance()
+        bad = text[text.index("- **Bad finance**"):text.index("- **Good finance**")]
+        self.assertNotIn("Thuế Doanh nghiệp", bad)
+        self.assertEqual(text.count("TH khác 20%"), 3)      # vẫn là cảnh báo ở mục 3 và 3b
+
     def test_tax_is_compared_with_exactly_20_percent(self):
         def flagged(lnst):
             year = dict(GOOD_2025, profit_before_tax=100_000 * M, profit_after_tax=lnst * M)
             r = fm.compute([fin("BCTC.pdf", [year])], AS_OF)
-            return any("Thuế TNDN" in w for w in r["material_warnings"])
+            return any("Thuế TNDN" in w for w in r["other_warnings"])
         self.assertFalse(flagged(80_000))       # 20,0%
         self.assertFalse(flagged(80_001))       # 19,999% → in 20,0%
         self.assertTrue(flagged(81_000))        # 19,0% (trước đây trong biên ±2)

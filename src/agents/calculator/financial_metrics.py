@@ -350,9 +350,9 @@ def compute(records: list[dict[str, Any]], as_of: date | None = None) -> dict[st
         if lntt and lntt > 0 and lnst is not None:
             rate = (lntt - lnst) / lntt
             if round(rate, 3) != CIT_STANDARD_RATE:
-                # [22/12] Instruction: thuế TNDN / LNTT ≠ 20% → Bad finance. So đúng 20,0% (1 số lẻ như
-                # số in trên báo cáo), không có biên ±.
-                material.append(f"{year}: Thuế TNDN / LNTT = {pct(rate)} ≠ 20% — cần đánh giá lại "
+                # [22/12] Thuế TNDN / LNTT khác 20,0% (1 số lẻ như số in): CHỈ cảnh báo ở 3b, không làm Bad finance
+                # (thuế suất 15% / 17% cho DN nhỏ, ưu đãi, chi phí không được trừ đều hợp lệ).
+                other.append(f"{year}: Thuế TNDN / LNTT = {pct(rate)} ≠ 20% — cần đánh giá lại "
                              "(trừ ngành nghề/địa bàn được ưu đãi thuế)")
         # [Sửa 16/10] Kiểm tra đọc số: LN gộp phải = DTT − giá vốn; lệch → nghi đọc nhầm dòng/cột.
         dtt, cogs, gross = fig.get("net_revenue"), fig.get("cogs"), fig.get("gross_profit")

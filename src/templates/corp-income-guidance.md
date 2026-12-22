@@ -222,7 +222,6 @@ description: >-
   - Số liệu cuối kỳ của năm trước khác với số liệu đầu kỳ của năm tiếp theo (trừ một số trường hợp đặc biệt: thay đổi năm tài chính, thay đổi chế độ kế toán hoặc tổ chức lại doanh nghiệp)
   - Chênh lệch lợi nhuận chưa phân phối giữa kỳ này và kỳ trước vượt quá lợi nhuận sau thuế phát sinh trong kỳ, trừ khi có điều chỉnh hồi tố hoặc phân phối lại lợi nhuận
   - Doanh thu thuần từ bán hàng và cung cấp dịch vụ trên BCTC khác biệt lớn so với Doanh thu theo Tờ khai VAT cùng kỳ (nếu có), doanh thu ghi có trên Sao kê tài khoản thanh toán cùng kỳ (nếu có), doanh thu theo ảnh chụp Phần mềm bán hàng cùng kỳ (nếu có)
-  - Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH khác 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
   - (Doanh thu BQ tháng năm N (tờ khai VAT) / doanh thu BQ tháng năm N-1) − 1 < −20% → cảnh báo doanh thu suy giảm
 - **Good finance** — biến động DT năm N-1/N-2 > 0%, ROS năm N-1 > 0%, HSTTHH năm N-1 ≥ 1.
 - **Normal finance** — còn lại.

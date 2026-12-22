@@ -55,12 +55,13 @@ class FinancialRulesTest(unittest.TestCase):
         r = fm.compute([fin("BCTC_2025.pdf", [bad, GOOD_2024])], AS_OF)
         self.assertTrue(any("LNST chưa phân phối" in w for w in r["material_warnings"]))
 
-    def test_cit_rate_off_20_percent_is_bad_finance(self):
-        # [22/12] Instruction: thuế TNDN / LNTT ≠ 20% thuộc Bad finance
+    def test_cit_rate_off_20_percent_is_a_warning_not_bad_finance(self):
+        # [22/12] Quyết định A: thuế TNDN / LNTT khác 20% chỉ cảnh báo
         low_tax = dict(GOOD_2025, profit_after_tax=49 * M)    # tax 2%
         r = fm.compute([fin("BCTC_2025.pdf", [low_tax, GOOD_2024])], AS_OF)
-        self.assertTrue(any("Thuế TNDN" in w for w in r["material_warnings"]))
-        self.assertEqual(r["group"], "Bad finance")
+        self.assertTrue(any("Thuế TNDN" in w for w in r["pl_warnings"]))
+        self.assertFalse(any("Thuế TNDN" in w for w in r["material_warnings"]))
+        self.assertNotEqual(r["group"], "Bad finance")
 
     def test_status_remarks_segment_and_efficiency(self):
         weak = dict(GOOD_2025, other_income=15 * M, financial_income=5 * M, gross_profit=100 * M,

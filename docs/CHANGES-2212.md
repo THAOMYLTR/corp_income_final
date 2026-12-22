@@ -79,5 +79,6 @@ Instruction: 12 chỗ "<>" đổi thành "khác" (TH khác 20%) hoặc "khác v�
 
 - Cảnh báo AML / WL / BL và các mục không có trong Instruction: bỏ khỏi ô Cảnh báo pháp lý (giữ như đã sửa).
 - Thuế TNDN / LNTT: so đúng 20%, không có biên. Lưu ý: Luật 67/2025/QH15 áp dụng từ kỳ tính thuế 2025 có thuế suất 15%
-  (DT năm trước ≤ 3 tỷ) và 17% (trên 3 đến 50 tỷ) — DN nhóm này sẽ bị tính Bad finance; chờ nghiệp vụ xác nhận.
+  (DT năm trước ≤ 3 tỷ) và 17% (trên 3 đến 50 tỷ) — vì vậy (16:18) chọn phương án A: chỉ cảnh báo ở 3b,
+  KHÔNG làm Bad finance; bỏ dòng thuế khỏi danh sách Bad finance trong Instruction. Bảng code ở trên (mục 4) theo quyết định này.
 - DTT so với sao kê / phần mềm bán hàng: giữ nguyên câu chữ Instruction; code chưa so (chưa có bước trích xuất).
