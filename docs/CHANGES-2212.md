@@ -70,3 +70,7 @@ các mục code ở bảng trên.
 
 Test: `testing/test_instruction_2212.py` (mới); cập nhật `test_display_1311.py` (thứ tự văn bản cổ đông), `test_brd_1610.py`
 (thuế, VAT → Bad finance), `test_brd_2710.py` (thẻ không chặn Good bureau), `test_cic_income_1012.py` (Bad corp không còn tham khảo).
+
+## Câu chữ: "<>" → "khác" / "khác với"
+
+Instruction: 12 chỗ "<>" đổi thành "khác" (TH khác 20%) hoặc "khác với" (hai nội dung so với nhau). Không đổi quy tắc.

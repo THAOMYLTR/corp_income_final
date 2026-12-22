@@ -91,7 +91,7 @@ description: >-
   - Không xác định được sản phẩm dịch vụ.
   - Hình ảnh thực địa công ty: (i) thiếu biển hiệu công ty, hoặc biển hiệu không có thông tin tên doanh nghiệp, (ii) không có người làm việc/ số người làm việc/ máy móc không phù hợp ngành nghề và loại hình công ty theo báo cáo thực địa
   - Nội dung báo cáo khảo sát thực địa thiếu thông tin: Loại hình, ngành nghề
-  - Dữ liệu thẩm định KHDN nội bộ TCB (nếu KH ETC TCB) <> ngành nghề kinh doanh trên báo cáo thực địa
+  - Dữ liệu thẩm định KHDN nội bộ TCB (nếu KH ETC TCB) khác với ngành nghề kinh doanh trên báo cáo thực địa
   - Không có một trong 3 địa chỉ trụ sở chính/địa chỉ kho hàng/địa chỉ nhà xưởng
   - Tồn tại đối tác đầu vào có tỷ trọng >= 80%
   - Tồn tại đối tác đầu ra có tỷ trọng >= 80%
@@ -120,7 +120,7 @@ description: >-
 - Không xác định được sản phẩm dịch vụ
 - Hình ảnh thực địa công ty: (i) thiếu biển hiệu công ty, hoặc biển hiệu không có thông tin tên doanh nghiệp, (ii) không có người làm việc/ số người làm việc/ máy móc không phù hợp ngành nghề và loại hình công ty theo báo cáo thực địa
 - Nội dung báo cáo khảo sát thực địa thiếu thông tin ngành nghề
-- Dữ liệu thẩm định KHDN nội bộ TCB (nếu KH ETC TCB) <> ngành nghề kinh doanh trên báo cáo thực địa
+- Dữ liệu thẩm định KHDN nội bộ TCB (nếu KH ETC TCB) khác với ngành nghề kinh doanh trên báo cáo thực địa
 - Không có cả 03 thông tin địa chỉ trụ sở chính/địa chỉ kho hàng/địa chỉ nhà xưởng
 - Tồn tại đối tác đầu vào có tỷ trọng >= 80%
 - Tồn tại đối tác đầu ra có tỷ trọng >= 80%
@@ -162,7 +162,7 @@ description: >-
   - Số liệu cuối kỳ của năm trước khác số liệu đầu kỳ của năm tiếp theo (trừ một số trường hợp đặc biệt: thay đổi năm tài chính, thay đổi chế độ kế toán hoặc tổ chức lại doanh nghiệp)
   - Chênh lệch lợi nhuận chưa phân phối giữa kỳ này và kỳ trước vượt quá lợi nhuận sau thuế phát sinh trong kỳ, trừ khi có điều chỉnh hồi tố hoặc phân phối lại lợi nhuận
   - Doanh thu thuần từ bán hàng và cung cấp dịch vụ trên BCTC khác biệt lớn so với Doanh thu theo Tờ khai VAT cùng kỳ (nếu có), doanh thu ghi có trên Sao kê tài khoản thanh toán cùng kỳ (nếu có), doanh thu theo ảnh chụp Phần mềm bán hàng cùng kỳ (nếu có)
-  - Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH <> 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
+  - Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH khác 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
   - Nếu công thức (Doanh thu BQ tháng năm N (tờ khai VAT) / doanh thu BQ tháng năm N-1) − 1 < −20% → cảnh báo doanh thu suy giảm.
   - Nếu Chi phí lãi vay ÷ Lợi nhuận gộp (năm N-1) > 50% thì kết luận "Lãi vay bào mòn phần lớn lợi nhuận gộp", không có lợi nhuận gộp thì không cần tính và cũng không nhận xét gì thêm
   - Tương quan chi phí lãi vay và diễn biến dư nợ theo CIC trong cùng kỳ không phù hợp. Ví dụ: chi phí lãi vay hạch quá thấp, không phù hợp theo công thức tính toán dư nợ BQ theo CIC cùng kỳ x lãi suất vay giả định (6-14%/năm).
@@ -176,11 +176,11 @@ description: >-
 
 **Cảnh báo dấu hiệu bất thường BCTC**
 - Với BCTC kiểm toán, công ty kiểm toán thuộc danh sách loại trừ (CÔNG TY TNHH KIỂM TOÁN VÀ TƯ VẤN BÌNH AN - MST 0102662764, Công ty TNHH Kiểm toán iGlobal - MST 0312075184)
-- Tổng tài sản <> Tổng nguồn vốn
-- Số liệu cuối kỳ của năm trước <> số liệu đầu kỳ của năm tiếp theo (trừ một số trường hợp đặc biệt: thay đổi năm tài chính, thay đổi chế độ kế toán hoặc tổ chức lại doanh nghiệp)
+- Tổng tài sản khác với Tổng nguồn vốn
+- Số liệu cuối kỳ của năm trước khác với số liệu đầu kỳ của năm tiếp theo (trừ một số trường hợp đặc biệt: thay đổi năm tài chính, thay đổi chế độ kế toán hoặc tổ chức lại doanh nghiệp)
 - Chênh lệch lợi nhuận chưa phân phối giữa kỳ này và kỳ trước vượt quá lợi nhuận sau thuế phát sinh trong kỳ, trừ khi có điều chỉnh hồi tố hoặc phân phối lại lợi nhuận
 - Doanh thu thuần từ bán hàng và cung cấp dịch vụ trên BCTC khác biệt lớn so với Doanh thu theo Tờ khai VAT cùng kỳ (nếu có), doanh thu ghi có trên Sao kê tài khoản thanh toán cùng kỳ (nếu có), doanh thu theo ảnh chụp Phần mềm bán hàng cùng kỳ (nếu có)
-- Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH <> 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
+- Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH khác 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
 - Nếu công thức (Doanh thu BQ tháng năm N (tờ khai VAT) / doanh thu BQ tháng năm N-1) − 1 < −20% → cảnh báo doanh thu suy giảm.
 - Nếu Chi phí lãi vay ÷ Lợi nhuận gộp (năm N-1) > 50% thì kết luận "Lãi vay bào mòn phần lớn lợi nhuận gộp", không có lợi nhuận gộp thì không cần tính và cũng không nhận xét gì thêm
 - Tương quan chi phí lãi vay và diễn biến dư nợ theo CIC trong cùng kỳ không phù hợp. Ví dụ: chi phí lãi vay hạch quá thấp, không phù hợp theo công thức tính toán dư nợ BQ theo CIC cùng kỳ x lãi suất vay giả định (6-14%/năm).
@@ -194,8 +194,8 @@ description: >-
   1. Hệ số thanh toán hiện hành năm N-1: < 1 → Doanh nghiệp đang gặp rủi ro mất khả năng thanh toán; 1 – 3 → Cân đối vốn của doanh nghiệp ở mức an toàn; > 3 → Vốn ngắn hạn đang sử dụng chưa hiệu quả.
   2. Cảnh báo dấu hiệu bất thường của BCTC (nếu có):
      - Với BCTC kiểm toán, công ty kiểm toán thuộc danh sách loại trừ (CÔNG TY TNHH KIỂM TOÁN VÀ TƯ VẤN BÌNH AN - MST 0102662764, Công ty TNHH Kiểm toán iGlobal - MST 0312075184)
-     - Tổng tài sản <> Tổng nguồn vốn
-     - Số liệu cuối kỳ của năm trước <> số liệu đầu kỳ của năm tiếp theo (trừ một số trường hợp đặc biệt: thay đổi năm tài chính, thay đổi chế độ kế toán hoặc tổ chức lại doanh nghiệp)
+     - Tổng tài sản khác với Tổng nguồn vốn
+     - Số liệu cuối kỳ của năm trước khác với số liệu đầu kỳ của năm tiếp theo (trừ một số trường hợp đặc biệt: thay đổi năm tài chính, thay đổi chế độ kế toán hoặc tổ chức lại doanh nghiệp)
      - Chênh lệch lợi nhuận chưa phân phối giữa kỳ này và kỳ trước vượt quá lợi nhuận sau thuế phát sinh trong kỳ, trừ khi có điều chỉnh hồi tố hoặc phân phối lại lợi nhuận.
 
 **3b. Quy mô và hiệu quả hoạt động**
@@ -210,7 +210,7 @@ description: >-
   4. ROS (năm N-1) của doanh nghiệp theo BCTC là … có/chưa phù hợp với tỷ suất lợi nhuận trung bình ngành (ROS) do TCB đề xuất.
   5. Các cảnh báo còn lại của trạng thái tài chính và dấu hiệu bất thường BCTC:
      - Doanh thu thuần từ bán hàng và cung cấp dịch vụ trên BCTC khác biệt lớn so với Doanh thu theo Tờ khai VAT cùng kỳ (nếu có), doanh thu ghi có trên Sao kê tài khoản thanh toán cùng kỳ (nếu có), doanh thu theo ảnh chụp Phần mềm bán hàng cùng kỳ (nếu có)
-     - Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH <> 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
+     - Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH khác 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
      - Nếu công thức (Doanh thu BQ tháng năm N (tờ khai VAT) / doanh thu BQ tháng năm N-1) − 1 < −20% → cảnh báo doanh thu suy giảm.
      - Nếu Chi phí lãi vay ÷ Lợi nhuận gộp (năm N-1) > 50% thì kết luận "Lãi vay bào mòn phần lớn lợi nhuận gộp", không có lợi nhuận gộp thì không cần tính và cũng không nhận xét gì thêm
      - Tương quan chi phí lãi vay và diễn biến dư nợ theo CIC trong cùng kỳ không phù hợp. Ví dụ: chi phí lãi vay hạch quá thấp, không phù hợp theo công thức tính toán dư nợ BQ theo CIC cùng kỳ x lãi suất vay giả định (6-14%/năm).
@@ -218,11 +218,11 @@ description: >-
 **Phân nhóm tài chính** (không in trên báo cáo; dùng để phân nhóm DN)
 - **Bad finance** — BCTC mâu thuẫn trọng yếu nếu vi phạm vào một trong các yếu tố:
   - Với BCTC kiểm toán, công ty kiểm toán thuộc danh sách loại trừ (CÔNG TY TNHH KIỂM TOÁN VÀ TƯ VẤN BÌNH AN - MST 0102662764, Công ty TNHH Kiểm toán iGlobal - MST 0312075184)
-  - Tổng tài sản <> Tổng nguồn vốn
-  - Số liệu cuối kỳ của năm trước <> số liệu đầu kỳ của năm tiếp theo (trừ một số trường hợp đặc biệt: thay đổi năm tài chính, thay đổi chế độ kế toán hoặc tổ chức lại doanh nghiệp)
+  - Tổng tài sản khác với Tổng nguồn vốn
+  - Số liệu cuối kỳ của năm trước khác với số liệu đầu kỳ của năm tiếp theo (trừ một số trường hợp đặc biệt: thay đổi năm tài chính, thay đổi chế độ kế toán hoặc tổ chức lại doanh nghiệp)
   - Chênh lệch lợi nhuận chưa phân phối giữa kỳ này và kỳ trước vượt quá lợi nhuận sau thuế phát sinh trong kỳ, trừ khi có điều chỉnh hồi tố hoặc phân phối lại lợi nhuận
   - Doanh thu thuần từ bán hàng và cung cấp dịch vụ trên BCTC khác biệt lớn so với Doanh thu theo Tờ khai VAT cùng kỳ (nếu có), doanh thu ghi có trên Sao kê tài khoản thanh toán cùng kỳ (nếu có), doanh thu theo ảnh chụp Phần mềm bán hàng cùng kỳ (nếu có)
-  - Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH <> 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
+  - Thuế Doanh nghiệp trên BCTC: Tính toán thuế thu nhập doanh nghiệp/ lợi nhuận trước thuế. TH khác 20%, cần cảnh báo để yêu cầu người dùng đánh giá lại. Knowledge: Doanh nghiệp thông thường là 20% ngoại trừ một số ngành nghề hoặc địa bàn đặc thù có thể được hưởng ưu đãi thuế theo quy định của pháp luật
   - (Doanh thu BQ tháng năm N (tờ khai VAT) / doanh thu BQ tháng năm N-1) − 1 < −20% → cảnh báo doanh thu suy giảm
 - **Good finance** — biến động DT năm N-1/N-2 > 0%, ROS năm N-1 > 0%, HSTTHH năm N-1 ≥ 1.
 - **Normal finance** — còn lại.

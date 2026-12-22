@@ -169,7 +169,7 @@ def merge_periods(records: list[dict[str, Any]]) -> dict[str, Any]:
                     target.setdefault("_source", {})[field] = record.get("document")
                 elif (field in BALANCE_SHEET_FIELDS and target is not interim
                       and abs(target[field] - value) > BALANCE_TOLERANCE * max(abs(target[field]), 1)):
-                    # [BT] số liệu cuối kỳ năm trước <> đầu kỳ năm sau
+                    # [BT] số liệu cuối kỳ năm trước khác với đầu kỳ năm sau
                     cross_document.append(
                         f"{LABELS.get(field, field)} năm {target['period']}: {fmt(target[field])} ≠ {fmt(value)}")
     return {"years": dict(sorted(years.items())), "interim": interim, "unusual_items": unusual,

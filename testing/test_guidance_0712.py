@@ -31,7 +31,7 @@ MUST_HAVE = {   # [22/12] theo Instruction người dùng gửi 22/12
     "Nhận xét HSTT 3 mức": "1 – 3 → Cân đối vốn của doanh nghiệp ở mức an toàn",
     "Chất lượng lợi nhuận": "(Lợi nhuận khác + Doanh thu hoạt động tài chính) / Lợi nhuận trước thuế",
     "Ngưỡng chất lượng LN": "Ngưỡng từ 25% đến dưới 50%",
-    "Thuế 20%": "TH <> 20%",
+    "Thuế 20%": "TH khác 20%",
     "Lãi vay bào mòn": "Lãi vay bào mòn phần lớn lợi nhuận gộp",
     "Lãi vay 6–14%": "(6-14%/năm)",
     "TT133": "biểu mẫu theo TT133",
@@ -68,6 +68,7 @@ class Guidance0712Test(unittest.TestCase):
         self.assertNotIn("> -20%, ROS", text)          # Good finance cũ
         self.assertNotIn("× 10%/năm", text)            # lãi vay cũ
         self.assertNotIn("Ảnh hưởng tới quyết định", text)
+        self.assertNotIn("<>", text)                   # [22/12] viết "khác" / "khác với"
         self.assertNotIn("(31 ngày)", text)            # [22/12] 30 ngày
         self.assertNotIn("nợ xấu trong 24 tháng", text)  # [22/12] 5 năm
         self.assertNotIn("\\*", text)                 # gửi nguyên văn cho LLM — không escape markdown
