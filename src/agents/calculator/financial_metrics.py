@@ -63,7 +63,6 @@ PLAN_GROWTH_NEEDS_BASIS = 0.20
 REVENUE_GROWTH_CHECK = (-0.80, 2.00)
 BALANCE_TOLERANCE = 0.005           # [BT] 0,5% — rounding in printed statements
 CIT_STANDARD_RATE = 0.20            # [BT] thuế TNDN phổ thông 20%
-CIT_TOLERANCE = 0.02                # [BT] ±2 điểm % trước khi cảnh báo
 NON_CORE_PROFIT_ALERT = 0.20        # [TT] (thu nhập khác + DT tài chính) / LNTT > 20%
 INTEREST_TO_GROSS_ALERT = 0.50      # [TT] chi phí lãi vay / LN gộp > 50%
 # [BT] BRD: "khác biệt lớn" between BCTC revenue and VAT revenue — no number given.
@@ -350,8 +349,9 @@ def compute(records: list[dict[str, Any]], as_of: date | None = None) -> dict[st
         lntt = fig.get("profit_before_tax")
         if lntt and lntt > 0 and lnst is not None:
             rate = (lntt - lnst) / lntt
-            if abs(rate - CIT_STANDARD_RATE) > CIT_TOLERANCE:
-                # [22/12] Instruction: thuế TNDN / LNTT ≠ 20% → Bad finance (±2 điểm % cho làm tròn số).
+            if round(rate, 3) != CIT_STANDARD_RATE:
+                # [22/12] Instruction: thuế TNDN / LNTT ≠ 20% → Bad finance. So đúng 20,0% (1 số lẻ như
+                # số in trên báo cáo), không có biên ±.
                 material.append(f"{year}: Thuế TNDN / LNTT = {pct(rate)} ≠ 20% — cần đánh giá lại "
                              "(trừ ngành nghề/địa bàn được ưu đãi thuế)")
         # [Sửa 16/10] Kiểm tra đọc số: LN gộp phải = DTT − giá vốn; lệch → nghi đọc nhầm dòng/cột.

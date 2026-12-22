@@ -59,7 +59,7 @@ các mục code ở bảng trên.
 | 1 | CIC hợp lệ | 30 ngày (trước 31) | `cic_metrics.py` (`MAX_REPORT_AGE_DAYS`), `src/eval/coverage.py` |
 | 2 | Bad bureau | nợ xấu trong 5 năm (trước 24 tháng) hoặc nợ cần chú ý 12 tháng | `cic_metrics.py` |
 | 3 | Good bureau | bỏ điều kiện "không chậm thanh toán thẻ 3 năm" (vẫn đọc từ CIC, không dùng để phân nhóm) | `cic_metrics.py` |
-| 4 | Bad finance | thêm: DTT lệch tờ khai VAT cùng kỳ > 20% (năm đủ 12 tháng); thuế TNDN / LNTT ≠ 20% (± 2 điểm % cho làm tròn); DT BQ tháng năm N (VAT) giảm > 20% so với N-1 (in một lần ở nhận xét 3b) | `financial_metrics.py` |
+| 4 | Bad finance | thêm: DTT lệch tờ khai VAT cùng kỳ > 20% (năm đủ 12 tháng); thuế TNDN / LNTT khác 20,0% (so đúng, làm tròn 1 số lẻ; bỏ biên ± 2 điểm %); DT BQ tháng năm N (VAT) giảm > 20% so với N-1 (in một lần ở nhận xét 3b) | `financial_metrics.py` |
 | 5 | DTT lệch sao kê / phần mềm bán hàng | CHƯA làm: hệ thống chưa trích xuất doanh thu từ sao kê / phần mềm bán hàng. Prompt dặn LLM không tự nêu | — |
 | 7 | 1b tỷ lệ góp vốn | ưu tiên Báo cáo khảo sát thực địa → Sổ cổ đông / DS thành viên → Điều lệ → ĐKKD…; TNHH MTV / DNTN giữ ĐKKD trước (chủ sở hữu 100%) | `legal_checks.py` (`_MEMBER_DOC_PRIORITY`, `_SOLE_OWNER_DOC_PRIORITY`) |
 | 8 | Cảnh báo pháp lý | đúng danh sách Instruction: chưa xác định KH vay; không hoạt động theo tra cứu MST / theo thực địa; MST không đồng nhất; thay đổi NĐDPL / thành viên 12 tháng; thành viên / tỷ lệ góp vốn không đồng nhất giữa Điều lệ, Sổ cổ đông, thực địa (mới: so cả tỷ lệ; chỉ so 3 loại văn bản này); tổng ≠ 100%. Bỏ khỏi ô: lệch tên / TSC / NĐDPL / năm thành lập, "chưa có kết quả tra cứu", thiếu tỷ lệ, tổng vốn góp ≠ vốn điều lệ, danh sách AML/WL/BL | `legal_checks.py` (`pct_mismatch`, `MEMBER_COMPARE_TYPES`), `appendix_context.py` (`LEGAL_WARNING_CODES`, `_members_differ`) |
@@ -74,3 +74,10 @@ Test: `testing/test_instruction_2212.py` (mới); cập nhật `test_display_131
 ## Câu chữ: "<>" → "khác" / "khác với"
 
 Instruction: 12 chỗ "<>" đổi thành "khác" (TH khác 20%) hoặc "khác với" (hai nội dung so với nhau). Không đổi quy tắc.
+
+## Quyết định 22/12 (15:43)
+
+- Cảnh báo AML / WL / BL và các mục không có trong Instruction: bỏ khỏi ô Cảnh báo pháp lý (giữ như đã sửa).
+- Thuế TNDN / LNTT: so đúng 20%, không có biên. Lưu ý: Luật 67/2025/QH15 áp dụng từ kỳ tính thuế 2025 có thuế suất 15%
+  (DT năm trước ≤ 3 tỷ) và 17% (trên 3 đến 50 tỷ) — DN nhóm này sẽ bị tính Bad finance; chờ nghiệp vụ xác nhận.
+- DTT so với sao kê / phần mềm bán hàng: giữ nguyên câu chữ Instruction; code chưa so (chưa có bước trích xuất).
