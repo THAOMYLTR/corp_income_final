@@ -19,6 +19,7 @@ import base64
 import re
 from typing import Any
 
+from src.agents.calculator.legal_checks import parse_pct
 from src.eval.post_run import (TOL_MILLION, _files_with, _fig, _ocr_numbers, _plain, _printed_forms,
                                UNITS, md_kv, md_rows, md_table_rows, section, vn_number)
 
@@ -90,7 +91,7 @@ def _section_legal(run: dict, ext: dict) -> list[dict]:
         for m in data.get("members") or []:
             name = str(m.get("name") or "").strip()
             if name and (_plain(name) not in seen or seen[_plain(name)] is None):
-                seen[_plain(name)] = m.get("ownership_pct")
+                seen[_plain(name)] = parse_pct(m.get("ownership_pct"))   # [24/12] "83,000" = 83%
                 seen.setdefault("_label_" + _plain(name), name)
         for p in data.get("people") or []:
             if p.get("name"):

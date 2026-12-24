@@ -247,17 +247,29 @@ def same_person(a: Any, b: Any) -> bool:
     return False
 
 
+def _fix_pct_scale(number: float) -> float | None:
+    """[24/12] "83,000" (= 83%) read as 83000: the comma was taken for a thousands separator → ÷ 1000.
+
+    A ratio is never above 100%. Anything still impossible after that is not a ratio → None.
+    """
+
+    if number <= 100:
+        return number
+    return number / 1000 if 1000 <= number <= 100_000 else None
+
+
 def parse_pct(value: Any) -> float | None:
     """[13/11] Tỷ lệ góp vốn as a number: 30, "30%", "7,5", "7,5 %", "0.075"→ kept as printed.
 
     The extraction prompt asks for a number, but the model sometimes returns the text as printed;
     ``_num`` rejected every string, so the ratio fell to None and showed as 0 in table 1b.
+    [24/12] "83,000" on the document is 83%; see ``_fix_pct_scale`` for when the model returns 83000.
     """
 
     if isinstance(value, bool) or value is None:
         return None
     if isinstance(value, (int, float)):
-        return float(value)
+        return _fix_pct_scale(float(value))
     text = str(value).strip().replace("%", "").replace(" ", "")
     if not text:
         return None
@@ -266,7 +278,7 @@ def parse_pct(value: Any) -> float | None:
     elif "," in text and "." in text:
         text = text.replace(".", "").replace(",", ".")    # 1.234,5 → 1234.5
     try:
-        return float(text)
+        return _fix_pct_scale(float(text))
     except ValueError:
         return None
 

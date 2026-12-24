@@ -25,6 +25,8 @@ QUY TẮC RIÊNG:
   nhân) hoặc "phap_nhan" (tổ chức/doanh nghiệp).
 - "ownership_pct": tỷ lệ sở hữu ĐÚNG NHƯ IN, dạng SỐ phần trăm (35 nghĩa là
   35%; "7,5%" ghi 7.5 — dấu phẩy là dấu thập phân, không kèm "%", không để trong ngoặc kép).
+  Số trong cột tỷ lệ LUÔN là phần trăm, dấu phẩy / dấu chấm trong đó KHÔNG phải phân cách hàng nghìn:
+  "83,000" hoặc "83.000" ghi 83; "11,190" ghi 11.19; "100,000" ghi 100. Tỷ lệ không bao giờ lớn hơn 100.
   Văn bản không in tỷ lệ thì để null — KHÔNG tự chia vốn góp cho vốn điều lệ.
 - "members" CHỈ gồm những người / tổ chức mà văn bản IN TRONG DANH SÁCH cổ đông / cổ đông sáng
   lập / thành viên góp vốn / chủ sở hữu. Người đại diện theo pháp luật, giám đốc… chỉ đưa vào khi tên họ
