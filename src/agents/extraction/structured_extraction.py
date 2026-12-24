@@ -86,8 +86,11 @@ def scale_declared_blocks(
     return multipliers
 
 
-def build_extraction_chain(system_prompt: str, llm: Any):
-    """Wire a system prompt to the LLM with a JSON-parsing tail."""
+def build_extraction_chain(system_prompt: str, llm: Any, fix_answer: Any = None):
+    """Wire a system prompt to the LLM with a JSON-parsing tail.
+
+    [24/12] ``fix_answer`` (optional) repairs the raw answer before the JSON is parsed.
+    """
 
     prompt = ChatPromptTemplate.from_messages(
         [
@@ -95,6 +98,8 @@ def build_extraction_chain(system_prompt: str, llm: Any):
             ("human", prompt_file("extraction_user")),
         ]
     )
+    if fix_answer is not None:
+        return prompt | llm | fix_answer | JsonOutputParser()
     return prompt | llm | JsonOutputParser()
 
 
